@@ -100,6 +100,9 @@ h1,h2,h3,h4{line-height:1.15;font-weight:650;letter-spacing:-.01em;color:var(--i
 h2{font-size:clamp(1.6rem,1.1rem + 1.8vw,2.3rem);margin:0 0 .3em}
 h3{font-size:clamp(1.15rem,1rem + .6vw,1.45rem);margin:2em 0 .4em}
 h4{font-size:1.02rem;margin:1.5em 0 .3em;color:var(--ink-2)}
+/* card-heading spacing utilities — replace repeated inline margin styles on <h4> */
+.mt-tight{margin-top:.2em}
+.my-tight{margin:.25em 0}
 p{margin:.7em 0;max-width:var(--measure)}
 a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -557,14 +560,14 @@ mark.hit{background:var(--blue-soft);color:var(--ink);border-radius:3px;padding:
   <p class="tocpart">Part three &middot; Judgement</p>
   <ol>
     <li><a href="#against"><span class="n"><i>12</i>The case against</span><span class="done">&#10003;</span></a></li>
-    <li><a href="#next"><span class="n"><i>13</i>Where to go next</span><span class="done">&#10003;</span></a></li>
+    <li><a href="#next"><span class="n"><i>13</i>Where to go next</span></a></li>
   </ol>
   <p class="tocpart">Reference</p>
   <ol class="ref">
     <li><a href="#glossary"><span class="n">Glossary</span></a></li>
     <li><a href="#sources"><span class="n">Sources &amp; notes</span></a></li>
   </ol>
-  <p class="note" style="margin-top:22px;padding-left:8px">Sections 1&ndash;13 tick off when you finish their quiz. Progress is remembered on this device.</p>
+  <p class="note" style="margin-top:22px;padding-left:8px">Sections 1&ndash;12 tick off when you finish their quiz (&ldquo;Where to go next&rdquo; is a wrap-up, so it has none). Progress is remembered on this device.</p>
   <p class="note" style="padding-left:8px"><button type="button" id="resetprog" class="linkish">Reset progress</button></p>
 </nav>
 
@@ -589,8 +592,8 @@ mark.hit{background:var(--blue-soft);color:var(--ink);border-radius:3px;padding:
     </div>
     <div class="spec">
       <span class="sk">How long</span>
-      <span class="sv">About 45 minutes</span>
-      <p>Thirteen sections, read straight through. Finish it and you&rsquo;ll hold your own in a mainframe conversation.</p>
+      <span class="sv">60&ndash;90 minutes</span>
+      <p>Thirteen sections, plus a couple dozen interactive widgets and a short quiz in each &mdash; comfortably a couple of sittings. Finish it and you&rsquo;ll hold your own in a mainframe conversation.</p>
     </div>
     <div class="spec alt">
       <span class="sk">How to read it</span>
@@ -641,10 +644,10 @@ mark.hit{background:var(--blue-soft);color:var(--ink);border-radius:3px;padding:
 
   <h3>The design philosophy in four ideas</h3>
   <div class="grid two">
-    <div class="card" style="padding:16px 18px"><h4 style="margin-top:.2em">RAS — reliability, availability, serviceability</h4><p style="margin:.3em 0">The organizing obsession. Detect faults, mask them so users never notice, and repair without taking the system down. Everything is redundant; components are hot-swappable.</p></div>
-    <div class="card" style="padding:16px 18px"><h4 style="margin-top:.2em">I/O offload</h4><p style="margin:.3em 0">The main processors shouldn&rsquo;t waste cycles shuffling data. Dedicated engines and a whole I/O subsystem handle that, so the CPUs stay busy on real work.</p></div>
-    <div class="card" style="padding:16px 18px"><h4 style="margin-top:.2em">Throughput &gt; single-thread speed</h4><p style="margin:.3em 0">A Z core is fast, but the platform wins on <em>aggregate</em> work done, not on how quickly one thread finishes. Design for the crowd, not the sprinter.</p></div>
-    <div class="card" style="padding:16px 18px"><h4 style="margin-top:.2em">Security and integrity by default</h4><p style="margin:.3em 0">Isolation between workloads, pervasive encryption, and a hardware-enforced security model are baked in &mdash; not bolted on later.</p></div>
+    <div class="card" style="padding:16px 18px"><h4 class="mt-tight">RAS — reliability, availability, serviceability</h4><p style="margin:.3em 0">The organizing obsession. Detect faults, mask them so users never notice, and repair without taking the system down. Everything is redundant; components are hot-swappable.</p></div>
+    <div class="card" style="padding:16px 18px"><h4 class="mt-tight">I/O offload</h4><p style="margin:.3em 0">The main processors shouldn&rsquo;t waste cycles shuffling data. Dedicated engines and a whole I/O subsystem handle that, so the CPUs stay busy on real work.</p></div>
+    <div class="card" style="padding:16px 18px"><h4 class="mt-tight">Throughput &gt; single-thread speed</h4><p style="margin:.3em 0">A Z core is fast, but the platform wins on <em>aggregate</em> work done, not on how quickly one thread finishes. Design for the crowd, not the sprinter.</p></div>
+    <div class="card" style="padding:16px 18px"><h4 class="mt-tight">Security and integrity by default</h4><p style="margin:.3em 0">Isolation between workloads, pervasive encryption, and a hardware-enforced security model are baked in &mdash; not bolted on later.</p></div>
   </div>
 
   <details class="deeper">
@@ -1217,9 +1220,9 @@ mark.hit{background:var(--blue-soft);color:var(--ink);border-radius:3px;padding:
 
   <h3>Measuring and managing: WLM, SMF, RMF</h3>
   <div class="grid three">
-    <div class="card" style="padding:16px 18px"><h4 style="margin-top:.2em">WLM &mdash; Workload Manager</h4><p style="margin:.3em 0">You set <em>goals</em> in business terms (&ldquo;90% of these transactions under 0.5s&rdquo;) and WLM steers CPU, I/O and LPAR weights across the sysplex to meet them. Goal-oriented, not knob-twiddling.</p></div>
-    <div class="card" style="padding:16px 18px"><h4 style="margin-top:.2em">SMF &mdash; System Management Facilities</h4><p style="margin:.3em 0">The &ldquo;record everything&rdquo; feed. Standardized records of what ran, for how long, using what &mdash; the raw material for accounting, <strong>chargeback</strong>, capacity and audit.</p></div>
-    <div class="card" style="padding:16px 18px"><h4 style="margin-top:.2em">RMF &mdash; Resource Measurement Facility</h4><p style="margin:.3em 0">Detailed performance monitoring and reporting &mdash; how the processors, memory, and I/O are actually behaving, so you can tune and plan.</p></div>
+    <div class="card" style="padding:16px 18px"><h4 class="mt-tight">WLM &mdash; Workload Manager</h4><p style="margin:.3em 0">You set <em>goals</em> in business terms (&ldquo;90% of these transactions under 0.5s&rdquo;) and WLM steers CPU, I/O and LPAR weights across the sysplex to meet them. Goal-oriented, not knob-twiddling.</p></div>
+    <div class="card" style="padding:16px 18px"><h4 class="mt-tight">SMF &mdash; System Management Facilities</h4><p style="margin:.3em 0">The &ldquo;record everything&rdquo; feed. Standardized records of what ran, for how long, using what &mdash; the raw material for accounting, <strong>chargeback</strong>, capacity and audit.</p></div>
+    <div class="card" style="padding:16px 18px"><h4 class="mt-tight">RMF &mdash; Resource Measurement Facility</h4><p style="margin:.3em 0">Detailed performance monitoring and reporting &mdash; how the processors, memory, and I/O are actually behaving, so you can tune and plan.</p></div>
   </div>
   <div class="callout fun"><div class="tag">Wait, really?</div><p>On the mainframe you often <strong>pay for the capacity you consume</strong>. That&rsquo;s why SMF chargeback matters, and why moving work to a <a href="#hardware">zIIP</a> (which doesn&rsquo;t count) is such a big deal. &ldquo;Efficiency&rdquo; here is a line item, not a vibe.</p></div>
 
@@ -1488,10 +1491,10 @@ YEARS    EQU   5
 
   <h3>The toolchain (yes, it&rsquo;s modern)</h3>
   <div class="grid two">
-    <div class="card" style="padding:16px 18px"><h4 style="margin-top:.2em">Editors &amp; IDEs</h4><p style="margin:.3em 0"><strong>VS Code</strong> with the <strong>Z Open Editor</strong> (COBOL/PL/I/JCL language support), the Eclipse-based <strong>IDz</strong>, or browser-based <strong>Wazi for Dev Spaces</strong>. &ldquo;Bring your own IDE&rdquo; is the official line.</p></div>
-    <div class="card" style="padding:16px 18px"><h4 style="margin-top:.2em">Zowe &amp; z/OSMF</h4><p style="margin:.3em 0"><strong>Zowe</strong> is the open-source framework (CLI, APIs, and a web desktop) that lets modern tools talk to z/OS. <strong>z/OSMF</strong> is z/OS&rsquo;s own browser-based management and workflow app.</p></div>
-    <div class="card" style="padding:16px 18px"><h4 style="margin-top:.2em">Git, CI/CD &amp; build</h4><p style="margin:.3em 0">Source in <strong>Git</strong> (GitHub/GitLab/Bitbucket); build with <strong>DBB</strong> (Dependency Based Build); orchestrate with <strong>Jenkins</strong>, <strong>Tekton</strong>, or GitLab CI &mdash; the same pipelines other teams use.</p></div>
-    <div class="card" style="padding:16px 18px"><h4 style="margin-top:.2em">Ansible &amp; Wazi</h4><p style="margin:.3em 0"><strong>Ansible</strong> automates z/OS (there&rsquo;s a certified collection). <strong>Wazi as a Service</strong> gives developers self-service, disposable z/OS sandboxes in the cloud &mdash; no waiting for a shared LPAR.</p></div>
+    <div class="card" style="padding:16px 18px"><h4 class="mt-tight">Editors &amp; IDEs</h4><p style="margin:.3em 0"><strong>VS Code</strong> with the <strong>Z Open Editor</strong> (COBOL/PL/I/JCL language support), the Eclipse-based <strong>IDz</strong>, or browser-based <strong>Wazi for Dev Spaces</strong>. &ldquo;Bring your own IDE&rdquo; is the official line.</p></div>
+    <div class="card" style="padding:16px 18px"><h4 class="mt-tight">Zowe &amp; z/OSMF</h4><p style="margin:.3em 0"><strong>Zowe</strong> is the open-source framework (CLI, APIs, and a web desktop) that lets modern tools talk to z/OS. <strong>z/OSMF</strong> is z/OS&rsquo;s own browser-based management and workflow app.</p></div>
+    <div class="card" style="padding:16px 18px"><h4 class="mt-tight">Git, CI/CD &amp; build</h4><p style="margin:.3em 0">Source in <strong>Git</strong> (GitHub/GitLab/Bitbucket); build with <strong>DBB</strong> (Dependency Based Build); orchestrate with <strong>Jenkins</strong>, <strong>Tekton</strong>, or GitLab CI &mdash; the same pipelines other teams use.</p></div>
+    <div class="card" style="padding:16px 18px"><h4 class="mt-tight">Ansible &amp; Wazi</h4><p style="margin:.3em 0"><strong>Ansible</strong> automates z/OS (there&rsquo;s a certified collection). <strong>Wazi as a Service</strong> gives developers self-service, disposable z/OS sandboxes in the cloud &mdash; no waiting for a shared LPAR.</p></div>
   </div>
 
   <h3>APIs &amp; integration</h3>
@@ -1500,8 +1503,8 @@ YEARS    EQU   5
   <details class="deeper">
     <summary>Go deeper: AI-assisted modernization <span class="gd">optional</span></summary>
     <div class="body">
-      <p>A big current theme is applying AI across the whole software lifecycle on Z. The tool to know today is the <strong>IBM Bob Premium Package for Z</strong>. <strong>IBM Bob</strong> is IBM&rsquo;s agentic AI coding assistant &mdash; it boosts developer productivity, accelerates modernization, and automates testing across the software lifecycle. The Premium Package for Z bundles in <strong>ADDI</strong> (Application Discovery and Delivery Intelligence), which analyzes a legacy codebase to map dependencies, produce flow charts, and find dead code &mdash; invaluable when the original authors are long gone.</p>
-      <p>Put together, that&rsquo;s the modern loop: <em>discover and understand</em> a decades-old application with ADDI, then let Bob&rsquo;s agents help you refactor it, generate the missing tests, and modernize the code (including COBOL-to-Java work) &mdash; safely, and at a speed that used to be impossible.</p>
+      <p>A big current theme is applying AI across the software lifecycle on Z, and the tool IBM points to is the <strong>IBM Bob Premium Package for Z</strong>. <strong>IBM Bob</strong> is IBM&rsquo;s agentic coding assistant: rather than autocompleting a line, it works inside your codebase and can plan and carry out multi-step changes across files. The Premium Package for Z bundles in <strong>ADDI</strong> (Application Discovery and Delivery Intelligence), which analyzes a legacy codebase to map dependencies, produce flow charts, and find dead code &mdash; genuinely useful when the original authors are long gone.</p>
+      <p>Put together, that&rsquo;s the intended loop: <em>discover and understand</em> a decades-old application with ADDI, then let Bob help refactor it, generate the tests it never had, and modernize the code. Two caveats worth keeping straight, in the same spirit as the rest of this guide: the vendor productivity claims are directional, not audited; and COBOL-to-Java conversion is <strong>selective, service by service</strong>, never a one-click whole-application rewrite. Bob is a <em>development-time</em> assistant &mdash; its models run off the mainframe (IBM Cloud, or on-prem in IBM Software Hub), so it never runs on the z17 accelerator itself.</p>
       <a class="docs-link" href="https://www.ibm.com/products/bob" target="_blank" rel="noopener">IBM Bob</a>
     </div>
   </details>
@@ -1606,13 +1609,13 @@ YEARS    EQU   5
   <div class="grid two">
     <div class="card" style="padding:16px 18px">
       <div class="mono" style="color:var(--blue);font-size:.72rem;letter-spacing:.1em">ON THE CHIP</div>
-      <h4 style="margin:.25em 0">Telum II Integrated Accelerator for AI</h4>
+      <h4 class="my-tight">Telum II Integrated Accelerator for AI</h4>
       <p style="margin:.3em 0">Every Telum II processor &mdash; the chip in the z17 &mdash; carries an on-chip AI accelerator, IBM&rsquo;s <strong>Integrated Accelerator for AI</strong> (zAIU), reached through the <strong>NNPA</strong> instruction. Sitting right next to the cores and the data, it&rsquo;s built for <em>consistent low-latency</em> inference inside a live transaction. Telum II adds an <strong>INT8</strong> (1-byte) data type on top of the z16-era <strong>DLFLOAT16</strong>, so models can be quantized for more throughput.</p>
       <p class="note">On z16 and later. Best for: scoring inside CICS/IMS/Db2 transactions.</p>
     </div>
     <div class="card" style="padding:16px 18px">
       <div class="mono" style="color:var(--accent);font-size:.72rem;letter-spacing:.1em">ON A CARD</div>
-      <h4 style="margin:.25em 0">IBM Spyre Accelerator</h4>
+      <h4 class="my-tight">IBM Spyre Accelerator</h4>
       <p style="margin:.3em 0">For heavier work, <strong>Spyre</strong> is a PCIe add-in card: 32 AI cores, up to 128&nbsp;GB of its own memory, and 300+ TOPS <em>per card</em>. Cluster up to eight for around a terabyte of accelerator memory. It targets <strong>ensemble AI</strong> (several models working together) and on-prem <strong>generative AI</strong> &mdash; for example running the IBM <strong>Granite</strong> foundation models behind <strong>watsonx Assistant for Z</strong> &mdash; while keeping the data on Z.</p>
       <p class="note">Orderable on z17. Models are served on Linux on Z (Red Hat OpenShift AI / AI Inference Server), deployed and routed by the <strong>AI Optimizer for IBM Z and LinuxONE</strong>; running inference inside z/OS via zCX is a separate option.</p>
     </div>
@@ -1635,7 +1638,7 @@ YEARS    EQU   5
   <h3>AI <em>for</em> Z &mdash; building and running the platform</h3>
   <p>The other half of the story is using AI to work <em>on</em> the mainframe itself &mdash; and this is where a new mainframer will feel it first.</p>
   <ul>
-    <li><strong>IBM Bob Premium Package for Z</strong> &mdash; IBM Bob is IBM&rsquo;s agentic AI assistant for the whole software development lifecycle: it works alongside you in the codebase, spawns sub-agents to tackle work in parallel, and helps you build, test and modernize software faster. The Premium Package for Z bundles in <strong>ADDI</strong> (Application Discovery and Delivery Intelligence) to discover and map a legacy application, so you can understand it and then let Bob refactor it, generate the missing tests, and modernize the code &mdash; including selective COBOL-to-Java work, service by service rather than a risky big-bang rewrite. (See also <a href="#dev">Dev &amp; modernization</a>.)</li>
+    <li><strong>IBM Bob Premium Package for Z</strong> &mdash; IBM&rsquo;s agentic coding assistant, paired with <strong>ADDI</strong> to discover and map a legacy application before you change it. Because it&rsquo;s a <em>development-time</em> tool whose models run off-platform, it sits under &ldquo;AI <em>for</em> Z&rdquo; and never touches the accelerator. Full walk-through in <a href="#dev">Dev &amp; modernization</a>.</li>
     <li><strong>Db2 AI for z/OS (Db2ZAI)</strong> &mdash; machine learning that keeps Db2 healthy and fast: it informs SQL access-path (query-plan) selection, assesses the system, and learns distributed-connection behaviour. Much of it is zIIP-eligible.</li>
     <li><strong>IBM Z Anomaly Analytics</strong> &mdash; unsupervised ML that learns a system&rsquo;s <em>normal</em> behaviour from historical log and SMF metric data, then flags deviations before they become incidents.</li>
     <li><strong>IBM Z Operational Log and Data Analytics</strong> &mdash; pipes z/OS logs and SMF data into dashboards on tools you already know (Splunk, the Elastic Stack) for near-real-time operational insight.</li>
@@ -1723,7 +1726,7 @@ YEARS    EQU   5
   <h3>The map</h3>
   <div class="grid two">
     <div class="card" style="padding:16px 18px">
-      <h4 style="margin-top:.2em">Official IBM</h4>
+      <h4 class="mt-tight">Official IBM</h4>
       <ul style="margin:.3em 0">
         <li><a href="https://www.ibm.com/docs/en/zos" target="_blank" rel="noopener">IBM Documentation — z/OS</a> &mdash; the authoritative reference.</li>
         <li><a href="https://www.ibm.com/docs/en/zos-basic-skills" target="_blank" rel="noopener">IBM z/OS basic skills</a> &mdash; free, beginner-oriented tutorials.</li>
@@ -1732,14 +1735,14 @@ YEARS    EQU   5
       </ul>
     </div>
     <div class="card" style="padding:16px 18px">
-      <h4 style="margin-top:.2em">Hands-on &amp; courses</h4>
+      <h4 class="mt-tight">Hands-on &amp; courses</h4>
       <ul style="margin:.3em 0">
         <li><a href="https://www.ibm.com/z/xplore" target="_blank" rel="noopener">IBM Z Xplore</a> &mdash; <strong>free</strong> guided challenges on a <strong>real z/OS in your browser</strong>, with earnable badges. Start here.</li>
         <li><a href="https://www.interskill.com" target="_blank" rel="noopener">Interskill Learning</a> &mdash; structured mainframe curricula and certifications.</li>
       </ul>
     </div>
     <div class="card" style="padding:16px 18px">
-      <h4 style="margin-top:.2em">Community</h4>
+      <h4 class="mt-tight">Community</h4>
       <ul style="margin:.3em 0">
         <li><a href="https://community.ibm.com/community/user/ibmz-and-linuxone" target="_blank" rel="noopener">IBM Z &amp; LinuxONE Community</a></li>
         <li><a href="https://openmainframeproject.org" target="_blank" rel="noopener">Open Mainframe Project</a> (Linux Foundation) &mdash; open source, mentorship.</li>
@@ -1747,7 +1750,7 @@ YEARS    EQU   5
       </ul>
     </div>
     <div class="card" style="padding:16px 18px">
-      <h4 style="margin-top:.2em">Conferences &amp; user groups</h4>
+      <h4 class="mt-tight">Conferences &amp; user groups</h4>
       <ul style="margin:.3em 0">
         <li><a href="https://www.share.org" target="_blank" rel="noopener">SHARE</a> &mdash; the long-running user community (US).</li>
         <li><a href="https://gse.org.uk" target="_blank" rel="noopener">GSE / Guide Share Europe</a> &mdash; the European user group.</li>
@@ -1755,7 +1758,7 @@ YEARS    EQU   5
       </ul>
     </div>
     <div class="card" style="padding:16px 18px">
-      <h4 style="margin-top:.2em">AI on IBM Z</h4>
+      <h4 class="mt-tight">AI on IBM Z</h4>
       <ul style="margin:.3em 0">
         <li><a href="https://www.ibm.com/z/artificial-intelligence" target="_blank" rel="noopener">AI on IBM Z</a> &mdash; the platform overview: on-chip acceleration, Spyre, and the AI stack.</li>
         <li><a href="https://www.ibm.com/products/bob" target="_blank" rel="noopener">IBM Bob Premium Package for Z</a> &mdash; agentic AI (with ADDI) for understanding and modernizing mainframe code.</li>
@@ -1797,7 +1800,7 @@ YEARS    EQU   5
 
 <!-- =========================== REFERENCE · GLOSSARY =========================== -->
 <section id="glossary" data-sec="Glossary">
-  <div class="kicker">Section 11 · Glossary</div>
+  <div class="kicker">Reference · Glossary</div>
   <h2>Every acronym, one sentence</h2>
   <p class="lede">The mainframe runs on three-letter acronyms. Here&rsquo;s every one used on this page, defined plainly. Filter it, or use the search box up top &mdash; it jumps straight to a term.</p>
   <input id="gloss-filter" type="search" placeholder="Filter the glossary…  (e.g. JCL, encryption, engine)" style="width:100%;max-width:460px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;margin:6px 0 8px" aria-label="Filter glossary">
@@ -2058,23 +2061,25 @@ function quiz(mountSel, title, questions){
     var expl=el('div',{class:'explain'});
     expl.setAttribute('role','status');           /* the verdict is announced, not just shown */
     expl.setAttribute('aria-live','polite');
-    var opts=[];
+    var opts=[], solved=false;
     q.opts.forEach(function(text,oi){
       var b=el('button',{class:'opt',html:text,type:'button'});
       b.addEventListener('click',function(){
-        if(b.disabled)return;
-        opts.forEach(function(o){o.disabled=true;o.setAttribute('aria-disabled','true');});
-        var ok=oi===q.a;
-        if(ok){b.classList.add('correct');b.appendChild(el('span',{class:'mk',text:'✓'}));}
-        else{
-          b.classList.add('wrong');b.appendChild(el('span',{class:'mk',text:'✗'}));
-          opts[q.a].classList.add('correct');
-          opts[q.a].appendChild(el('span',{class:'mk',text:'✓'}));
+        if(b.disabled||solved)return;
+        if(oi===q.a){
+          solved=true;
+          opts.forEach(function(o){o.disabled=true;o.setAttribute('aria-disabled','true');});
+          b.classList.add('correct');b.appendChild(el('span',{class:'mk',text:'✓'}));
+          expl.innerHTML='<strong>Correct.</strong> '+q.why;
+          expl.classList.add('on');
+          answered++;
+          if(answered===questions.length){doneMsg.classList.add('on'); if(secId)markComplete(secId);}
+        }else{
+          /* retire only this wrong choice and let them try again — the answer is never revealed, so a wrong guess can't tick the section off */
+          b.classList.add('wrong');b.disabled=true;b.setAttribute('aria-disabled','true');b.appendChild(el('span',{class:'mk',text:'✗'}));
+          expl.innerHTML='<strong>Not quite.</strong> Try another answer.';
+          expl.classList.add('on');
         }
-        expl.innerHTML=(ok?'<strong>Correct.</strong> ':'<strong>Not quite.</strong> ')+q.why;
-        expl.classList.add('on');
-        answered++;
-        if(answered===questions.length){doneMsg.classList.add('on'); if(secId)markComplete(secId);}
       });
       opts.push(b); qd.appendChild(b);
     });
@@ -2587,7 +2592,7 @@ var EX={
 };
 var css='#cpc-svg .panel{fill:var(--surface);stroke:var(--line);stroke-width:1.5}'
 +'#cpc-svg .bx{fill:var(--paper);stroke:var(--line);stroke-width:1.2}'
-+'#cpc-svg .bxa{fill:var(--blue-tint);stroke:var(--blue);stroke-width:1.4}'
++'#cpc-svg .bxa{fill:var(--paper);stroke:var(--line);stroke-width:1.2}'
 +'#cpc-svg .core{fill:var(--blue-tint);stroke:var(--blue-soft);stroke-width:1}'
 +'#cpc-svg text{font-family:var(--sans)}'
 +'#cpc-svg .lbl{fill:var(--ink);font-size:13px;font-weight:650}'
@@ -2597,7 +2602,7 @@ var css='#cpc-svg .panel{fill:var(--surface);stroke:var(--line);stroke-width:1.5
 +'#cpc-svg .hit:hover > .panel,#cpc-svg .hit:hover > .bx,#cpc-svg .hit:hover > .bxa{stroke:var(--blue);stroke-width:1.8}'
 +'#cpc-svg .hit:focus-visible > .panel,#cpc-svg .hit:focus-visible > .bx,#cpc-svg .hit:focus-visible > .bxa{stroke:var(--blue);stroke-width:1.8}'
 +'#cpc-svg .hit.sel > .panel,#cpc-svg .hit.sel > .bx,#cpc-svg .hit.sel > .bxa{stroke:var(--blue);stroke-width:1.8}'
-+'#cpc-svg .hit.sel > .bx{fill:var(--blue-tint)}'
++'#cpc-svg .hit.sel > .bx,#cpc-svg .hit.sel > .bxa{fill:var(--blue-tint)}'
 +'#cpc-svg .hit.sel > .core{stroke:var(--blue);stroke-width:1.8}'
 +'#cpc-svg .conn{stroke:var(--muted);stroke-width:1.5;fill:none;stroke-dasharray:4 3;opacity:.55}';
 var st=el('style'); st.textContent=css; document.head.appendChild(st);
@@ -2669,7 +2674,7 @@ $$('#cpc-svg .hit').forEach(function(n){
   n.addEventListener('click',function(){select(key,n);});
   n.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(key,n);}});
 });
-select('frame',$('#cpc-svg [data-key="frame"]'));
+/* no default selection: nothing is highlighted and no detail text shows until the user clicks a part */
 
 /* ===== Specialty-engine calculator ===== */
 (function(){
@@ -2814,7 +2819,7 @@ lpars.forEach(function(L){
     '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">'
     +'<strong style="min-width:52px;color:'+colors[L.id]+'">'+L.id+'</strong>'
     +'<span style="font-size:.82rem;color:var(--muted)">weight</span>'
-    +'<input type="range" min="1" max="100" value="'+L.w+'" data-id="'+L.id+'" class="lp-w">'
+    +'<input type="range" min="1" max="100" value="'+L.w+'" data-id="'+L.id+'" class="lp-w" aria-label="'+L.id+' weight, 1 to 100">'
     +'<span class="mono lp-wv" data-id="'+L.id+'" style="min-width:34px">'+L.w+'</span>'
     +'<span class="seg" data-id="'+L.id+'"><button data-busy="1" class="on lp-b">Busy</button><button data-busy="0" class="lp-b">Idle</button></span>'
     +'</div>'
