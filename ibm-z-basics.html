@@ -103,6 +103,11 @@ h4{font-size:1.02rem;margin:1.5em 0 .3em;color:var(--ink-2)}
 /* card-heading spacing utilities — replace repeated inline margin styles on <h4> */
 .mt-tight{margin-top:.2em}
 .my-tight{margin:.25em 0}
+/* preferred theme switch: an expanding circle reveals the new palette (driven from the toggle handler via the View Transitions API).
+   Disable the default root cross-fade so only the clip-path circle shows. */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* fallback for browsers without the View Transitions API: a quick palette crossfade, added only during the switch so it never delays first paint */
+html.theme-anim,html.theme-anim *{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,box-shadow .4s ease !important}
 p{margin:.7em 0;max-width:var(--measure)}
 a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -586,9 +591,9 @@ mark.hit{background:var(--blue-soft);color:var(--ink);border-radius:3px;padding:
 
   <div class="grid three" style="margin:26px 0 8px">
     <div class="card" style="padding:16px 18px">
-      <div class="mono" style="color:var(--blue);font-size:.72rem;letter-spacing:.1em">RIGHT NOW</div>
+      <div class="mono" style="color:var(--blue);font-size:.72rem;letter-spacing:.1em">SINCE YOU ARRIVED</div>
       <div id="tick" style="font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em">0</div>
-      <div class="note" style="margin-top:2px">IBM&nbsp;Z transactions this second<span class="src"> &middot; from IBM&rsquo;s &ldquo;~30 billion a day&rdquo; (directional)</span></div>
+      <div class="note" style="margin-top:2px">IBM&nbsp;Z transactions since you opened this page<span class="src"> &middot; at IBM&rsquo;s ~30 billion a day (directional)</span></div>
     </div>
     <div class="spec">
       <span class="sk">How long</span>
@@ -1995,11 +2000,40 @@ function paintTheme(){
   $('.ic-moon',tbtn).style.display=dark?'':'none';
 }
 paintTheme();
-tbtn.addEventListener('click',function(){
-  var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+function applyTheme(next){
   root.setAttribute('data-theme',next);
   try{localStorage.setItem('ibmz-theme',next);}catch(e){}
   paintTheme();
+}
+tbtn.addEventListener('click',function(){
+  var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+  var reduce=false; try{reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
+
+  /* Preferred: a smooth circle that expands from the toggle, revealing the new theme (View Transitions API) */
+  if(!reduce && document.startViewTransition){
+    var r=tbtn.getBoundingClientRect();
+    var x=r.left+r.width/2, y=r.top+r.height/2;
+    var W=window.innerWidth, H=window.innerHeight;
+    var end=Math.max(Math.hypot(x,y),Math.hypot(W-x,y),Math.hypot(x,H-y),Math.hypot(W-x,H-y));
+    var vt=document.startViewTransition(function(){applyTheme(next);});
+    vt.ready.then(function(){
+      root.animate(
+        {clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+end+'px at '+x+'px '+y+'px)']},
+        {duration:750,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'}
+      );
+    }).catch(function(){});
+    /* safety net: the update callback flips the theme in real browsers; this only fires if it's starved (e.g. a non-painting environment) */
+    setTimeout(function(){ if(root.getAttribute('data-theme')!==next) applyTheme(next); },400);
+    return;
+  }
+
+  /* Fallback (older browsers): the palette crossfade. Reduced-motion: switch instantly. */
+  if(!reduce){
+    root.classList.add('theme-anim');
+    clearTimeout(root._themeT);
+    root._themeT=setTimeout(function(){root.classList.remove('theme-anim');},500);
+  }
+  applyTheme(next);
 });
 
 /* ---------- mobile nav drawer ---------- */
@@ -2288,26 +2322,23 @@ D.addEventListener('DOMContentLoaded',function(){
   });
 });
 
-/* ---------- hero live counter (animated to a sourced 2021 figure) ---------- */
+/* ---------- hero counter — IBM Z transactions since the visitor arrived, climbing live ---------- */
 (function(){
-  var node=$('#tick'), target=347222, reduce=matchMedia('(prefers-reduced-motion:reduce)').matches; /* ~30 billion/day ÷ 86,400 s */
-  if(!node)return;
-  if(reduce){node.textContent=target.toLocaleString();return;}
-  function fmt(n){return Math.round(n).toLocaleString();}
-  var running=false;
-  function run(){
-    running=true; var start=null, dur=1400;
-    function step(ts){
-      if(!start)start=ts; var p=Math.min((ts-start)/dur,1);
-      node.textContent=fmt(target*(p*p*(3-2*p)));
-      if(p<1)requestAnimationFrame(step);
-      else setTimeout(function(){running=false;},1200);
-    }
-    requestAnimationFrame(step);
+  var node=$('#tick'); if(!node) return;
+  var RATE=30000000000/86400;                           /* ~347,222 transactions/sec — from IBM's ~30 billion/day (directional) */
+  function now(){ return (window.performance&&performance.now)?performance.now():Date.now(); }
+  function fmt(n){ return Math.floor(n).toLocaleString(); }
+  var reduce=false; try{reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
+  var t0=now();                                          /* the moment they arrived */
+  node.textContent='0';
+  if(reduce){                                            /* calmer for reduced-motion: tick once a second, still climbing */
+    setInterval(function(){ node.textContent=fmt((now()-t0)/1000*RATE); },1000);
+    return;
   }
-  run();
-  // gently loop while visible
-  setInterval(function(){if(!running && !D.hidden){run();}},4200);
+  (function frame(){                                     /* smooth per-frame climb (tabular-nums keeps the width steady) */
+    node.textContent=fmt((now()-t0)/1000*RATE);
+    requestAnimationFrame(frame);
+  })();
 })();
 
 })();
@@ -3627,6 +3658,9 @@ IBMZ.quiz('#quiz-against','The case against — check yourself',[
 
 })();
 </script>
+
+
+
 
 </body>
 </html>
