@@ -12,6 +12,26 @@ Open [`ibm-z-basics.html`](ibm-z-basics.html) in any modern web browser. That's 
 - Works directly from `file://` (double-click the file, or drag it into a browser tab).
 - Self-contained and offline — safe to email or share as a single file.
 
+## Put it online (GitHub Pages)
+
+The repo is ready to publish as a static GitHub Page — **no GitHub Actions, deployed straight from a branch**. There's no build step; the branch content *is* the site.
+
+1. Commit these files and push to the `main` branch.
+2. In the repo on GitHub, go to **Settings → Pages**.
+3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+4. Choose **Branch: `main`** and **Folder: `/ (root)`**, then **Save**.
+5. Wait ~1 minute, then open the URL GitHub shows on that same **Settings → Pages** screen (that URL is authoritative). Typical patterns:
+   - public **github.com**: `https://<user>.github.io/<repo>/`
+   - this repo's host, IBM's internal **github.ibm.com** (GitHub Enterprise): `https://pages.github.ibm.com/<user>/<repo>/` — e.g. `https://pages.github.ibm.com/Maximilian-Rautland/new-to-z-guide/`
+
+> Note: on GitHub Enterprise (github.ibm.com), Pages must be enabled for the instance/org by an admin. If you don't see a **Pages** entry under Settings, ask your GitHub Enterprise admin whether Pages is available. The steps and files above are otherwise identical to public GitHub.
+
+How it works:
+- [`index.html`](index.html) at the root redirects to [`ibm-z-basics.html`](ibm-z-basics.html) (preserving any `#section` link), so the Pages URL opens the guide. The guide keeps its own name so it stays a single, emailable file.
+- [`.nojekyll`](.nojekyll) tells Pages to serve the files as-is (skip the Jekyll build).
+- The source decks in `New to Z/` are git-ignored, so **they are never published** — only the guide and docs ship.
+- The guide is fully self-contained (images are inline data URIs; the only outbound call is the optional, click-to-load IBM z17 360° tour), so it works the same online as it does offline.
+
 ## What's inside
 
 The guide is organized as scrollable sections, each with a hands-on widget:
@@ -47,8 +67,10 @@ Content is grounded in current IBM Z facts (IBM z17 / Telum II generation) and v
 ```
 .
 ├── ibm-z-basics.html          # The guide (open this)
+├── index.html                 # GitHub Pages entry point — redirects to the guide
+├── .nojekyll                  # Serve as-is on Pages (skip the Jekyll build)
 ├── ibm-z-basics-HANDOVER.md   # Detailed build/handover notes: architecture, conventions, how to edit safely
-├── New to Z/                  # Source decks and reference PDFs used to build the guide
+├── New to Z/                  # Source decks / reference PDFs (git-ignored — not published)
 └── README.md
 ```
 
