@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+
+# Claude Code local settings (machine-specific)
+.claude/settings.local.json
+
+# Source decks / reference PDFs (not distributed with the guide)
+/New to Z/
