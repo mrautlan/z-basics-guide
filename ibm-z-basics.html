@@ -246,6 +246,7 @@ details.deeper > summary{cursor:pointer;padding:12px 16px;font-weight:600;list-s
 details.deeper > summary::-webkit-details-marker{display:none}
 details.deeper > summary::before{content:"▸";color:var(--blue);font-size:.9em;transition:transform .15s}
 details.deeper[open] > summary::before{transform:rotate(90deg)}
+details.deeper.closing > summary::before{transform:rotate(0)}   /* rotate back while the animated collapse runs (open attr is removed only at the end) */
 details.deeper > summary .gd{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-left:auto}
 details.deeper .body{padding:2px 16px 14px;border-top:1px solid var(--line)}
 
@@ -2345,6 +2346,41 @@ D.addEventListener('DOMContentLoaded',function(){
 </script>
 
 <script>
+/* ---------- shared expand/collapse slide (vanilla WAAPI; mirrors the height/opacity accordion from stonks.mraut.de: power2.out open, power1.inOut close) ---------- */
+(function(){
+  window.zSlide=function(el, open, onDone){
+    var reduce=false; try{reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
+    if(el._slide){ el._slide.cancel(); el._slide=null; }
+    var cleanup=function(){ el.style.overflow=''; el.style.height=''; el.style.opacity=''; el.style.paddingTop=''; el.style.paddingBottom=''; };
+    if(reduce || typeof el.animate!=='function'){ if(onDone)onDone(); cleanup(); return; }
+    var cs=getComputedStyle(el), pt=cs.paddingTop, pb=cs.paddingBottom, full=el.scrollHeight, dur=open?320:260;
+    el.style.overflow='hidden';
+    var A=[{height:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px'},{height:full+'px',opacity:1,paddingTop:pt,paddingBottom:pb}];
+    var a=el.animate(open?A:[A[1],A[0]],{duration:dur,easing:open?'cubic-bezier(.22,.61,.36,1)':'cubic-bezier(.45,.03,.52,.96)',fill:'forwards'});
+    el._slide=a;
+    var done=false, finish=function(){ if(done)return; done=true; el._slide=null; if(onDone)onDone(); try{a.cancel();}catch(_){} cleanup(); };
+    a.onfinish=finish;
+    setTimeout(finish, dur+140);   /* safety net: guarantee completion even if onfinish is starved (non-painting env) */
+  };
+  /* smooth-slide the "Go deeper" collapsibles instead of the native snap */
+  document.querySelectorAll('details.deeper').forEach(function(d){
+    var s=d.querySelector(':scope > summary'), body=d.querySelector(':scope > .body');
+    if(!s||!body) return;
+    s.addEventListener('click',function(e){
+      e.preventDefault();
+      if(d.open){
+        d.classList.add('closing');
+        window.zSlide(body,false,function(){ d.removeAttribute('open'); d.classList.remove('closing'); });
+      }else{
+        d.setAttribute('open','');
+        window.zSlide(body,true);
+      }
+    });
+  });
+})();
+</script>
+
+<script>
 /* ---------- Section 2: translator ---------- */
 (function(){
 var IBMZ=window.IBMZ, el=IBMZ.el, $=IBMZ.$, esc=IBMZ.esc;
@@ -3363,14 +3399,19 @@ steps.forEach(function(s,i){
   head.innerHTML='<span>'+s.t+'</span><span class="chev" style="color:var(--blue);transition:transform .15s">▸</span>';
   var bodyEl=el('div',{style:'padding:0 15px 14px;color:var(--ink-2);display:none'});
   bodyEl.innerHTML=s.d;
-  head.addEventListener('click',function(){
-    var open=bodyEl.style.display!=='none';
-    bodyEl.style.display=open?'none':'block';
-    head.querySelector('.chev').style.transform=open?'':'rotate(90deg)';
-  });
+  var chev=head.querySelector('.chev'), isOpen=false;
+  function setOpen(o,animate){
+    if(o===isOpen)return; isOpen=o;
+    chev.style.transform=o?'rotate(90deg)':''; head.setAttribute('aria-expanded',o?'true':'false');
+    if(o){ bodyEl.style.display='block'; if(animate&&window.zSlide)window.zSlide(bodyEl,true); }
+    else if(animate&&window.zSlide){ window.zSlide(bodyEl,false,function(){bodyEl.style.display='none';}); }
+    else { bodyEl.style.display='none'; }
+  }
+  head.setAttribute('aria-expanded','false');
+  head.addEventListener('click',function(){ setOpen(!isOpen,true); });
   card.appendChild(head); card.appendChild(bodyEl);
   wrap.appendChild(railCol); wrap.appendChild(card); host.appendChild(wrap);
-  if(i===0)head.click();
+  if(i===0) setOpen(true,false);
 });
 })();
 </script>
