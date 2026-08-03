@@ -712,3 +712,105 @@ German labels there are ~15 % smaller than English — 11.4px vs 13.4px at 1100p
 fit is width-independent); this is legibility on small screens, and it was
 already poor in English. The real fix is the `min-width` + horizontal scroll that
 `.svgwrap{overflow:auto}` hints at, for both languages at once.
+
+## 17. Session 9 (2026-08-03) — the German Networking section, `#w-sdflow`
+
+Reported: the widget title read **“Verfolge eine Anfrage in”** (nothing after
+“in”), and the status badge **“ARBEIT ANNEHMEN”** sounded wrong. Both were real,
+and pulling on them found a cluster: **22 strings** in and around that one widget.
+Retranslated with DeepL under a written context, then hand-corrected — 3 unit
+overrides, 17 js overrides, 2 strings that had never been translated at all.
+
+### 17.1 The English was broken too
+`network-034`'s title was literally `Follow a request in`. Every other widget
+title is a complete phrase (`Sysplex failure demo`, `Which network path?`), so
+this was a truncation, and the German had faithfully reproduced it. Completed to
+**`Follow a request in the sysplex`** — in the HTML *and* in `en.json`, so the
+manifest does not drift. English body text 166 116 → **166 128** (+12, exactly
+those two words); that is the expected new `run_verify.sh` baseline.
+
+### 17.2 What was actually wrong, by cause
+**Wrong sense of an ambiguous word** — DeepL had no way to know the domain:
+- `Reach the distributor` → *“Wende dich an den **Vertriebspartner**”* — a sales
+  distributor. It is the Sysplex Distributor. → `Den Distributor erreichen`
+- `the same one address` → *“die gleiche **Ansprache**”* — a speech. → `dieselbe
+  einzige Adresse`
+- `Clients still use` → *“**Kunden**”* — paying customers. → `Clients`
+- `DOWN` → *“**AB**”*, `Everything down` → *“**Alles nach unten**”*. → `AUSGEFALLEN`,
+  `Alles ausgefallen`. `UP` (which had been left English) became `AKTIV` so the
+  pill reads as a pair; that pill is shared with the sysplex failure demo in §4,
+  which is why both widgets change.
+
+**Glossary over-forcing** — the documented failure mode, now with a real example:
+`de_terms.json` maps `the Line` → `die Line` for the z/OS storage term. It fired
+inside *through-line* and produced **“Die rote Line”** in `network-023`. The idiom
+is *der rote Faden*. Re-running a translation will reintroduce this, which is why
+the fix is an override, not an edit to the machine output.
+
+**Bare verb phrases read as imperatives to the reader.** The five flow-step chips
+are descriptions of what the system does, but `formality=prefer_less` turned them
+into du-commands (*“Löse den Namen auf”*, *“Wähle ein Ziel”*). All five are now
+nominal — `Den Namen auflösen`, `Den Distributor erreichen`, `Ein Ziel auswählen`,
+`Auf diesem Member ausführen`, `Gemeinsam genutzte Daten` — which is what German
+uses for process steps, and it reads as one set.
+
+**Fragments translated separately, then joined.** `dl.py`'s node-by-node fallback
+is documented as producing broken grammar; here is what that looks like shipped:
+
+> Verbindungen, die **bereits geöffnet** auf dem ausgefallenen System **ist
+> tatsächlich ausgefallen**.
+
+Three text nodes around an `<em>`, each translated alone. Fixed by translating the
+**whole sentence** and splitting the German back at the `<em>`. German word order
+puts the emphasis later, so `auf dem ausgefallenen System` moves out of the third
+node into the first — that is allowed, because the contract is the node *count* and
+order, not which node holds which words.
+
+**Never translated.** The `Everything down` callout body was still English. It
+only renders when the reader fails all three systems, so nobody had seen it. Two
+new keys in `de_js_widgets3.json` (overrides only replace existing keys — a new
+string in `de_overrides.json` is reported as a stale key and applied to nothing).
+
+### 17.3 Using DeepL for this
+The context string is what fixed the ambiguous words — it says the diagram is
+about Sysplex Distributor, that *distributor* is not a sales distributor, that
+*address* is an IP address, and that `DOWN`/`ACCEPTING WORK` are status badges.
+Worth writing out properly; it did more work than the glossary.
+
+Where DeepL could not help, and the value is hand-written:
+- **All-caps input comes back untranslated.** `ACCEPTING WORK` returned verbatim.
+  → `NIMMT ARBEIT AN`, a 3rd-person status rather than the bare infinitive it was.
+  The caps have to be in the string: `.mono` sets no `text-transform` (unlike
+  `.callout .tag`, which uppercases in CSS, so those values stay sentence case).
+- **House style.** DeepL offered *“Probier's mal aus: Klick auf …”*; the guide's
+  ~28 other widgets use `Ausprobieren:` + the -e imperative (§15.4), so
+  `Ausprobieren: Klicke auf eine Stufe …`.
+- **Register.** `Choose a target` came back as a reader-imperative even with
+  context; made nominal by hand for parallelism with the other four.
+
+Each override records its reason in a new top-level **`_why`** map in
+`de_overrides.json` — the file's own header asks for a reason per entry and there
+was nowhere to put one. `applyov.py` reads only `units`/`js`/`fixes` and already
+skips `_`-prefixed keys, so this is inert.
+
+### 17.4 Verification
+- `applyov.py --live`: 94 applied, 0 rejected, 0 stale. `check.py` **validation
+  OK**. `inject_dict.py`: ui=1058, js=960 (+2).
+- `run_verify.sh`: counts constant across `en→de→en→de→en`, `mismatched: []`,
+  German 202 998, English 166 128 both ways. No JS errors.
+- `review.py --live`: totals unchanged from before the pass (register 11, term 6,
+  fact 5, english 2, glue 1) — nothing new introduced, and `english` did not grow.
+- Widget walked in German through all five stages and all four failure states
+  (0/1/2/3 systems down), dumping every text node: **no English left**, both
+  callout bodies grammatical. Both pills checked in both languages
+  (`AKTIV`/`AUSGEFALLEN` vs `UP`/`DOWN`).
+- §16's diagram fit re-measured after the dictionary was re-injected: still 0 of
+  73 labels tight.
+
+**Left alone, deliberately:** the rest of the section is weaker in places without
+being wrong — `Raumheizer` for *space heater*, *panel* → `Fenster` in
+`network-016`, `eine CHPID IQD` (English has *an IQD CHPID*), and
+`Netzwerk-Hälfte der Geschichte der Verfügbarkeit`. Also noted outside this
+section: `Decode a message — and an abend` renders as **„und einen Abend“** — an
+*abend* is an abnormal end, not an evening. That one is a genuine mistranslation
+and worth a fix, in `ops`.

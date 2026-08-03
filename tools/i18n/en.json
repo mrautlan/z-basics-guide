@@ -5999,7 +5999,7 @@
   "tag": "div",
   "cls": "wh",
   "eid": "",
-  "html": "<span class=\"wt\">Follow a request in</span><span class=\"try\">Try this: click a stage &mdash; then fail a system and watch where new connections go.</span>",
+  "html": "<span class=\"wt\">Follow a request in the sysplex</span><span class=\"try\">Try this: click a stage &mdash; then fail a system and watch where new connections go.</span>",
   "ntext": 2,
   "attrs": {}
  },
