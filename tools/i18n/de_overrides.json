@@ -1,0 +1,119 @@
+{
+  "_comment": [
+    "Hand corrections applied last, after DeepL and after the pinned strings.",
+    "  units : data-i18n key -> German HTML, replacing the machine output entirely.",
+    "  js    : English widget string -> German, same idea.",
+    "  fixes : [regex, replacement] applied to every German string. Use only for",
+    "          genuinely global slips (a product name DeepL keeps 'correcting').",
+    "Each entry should say why it is here -- an override is a claim that the",
+    "machine got it wrong, and the next person needs to know what the call was."
+  ],
+  "units": {
+    "cost-042": "<strong>Verlagere Arbeit zeitlich.</strong> Im Rahmen von R4HA kann die Verlagerung eines Jobs aus der Spitze unter Umständen mehr bringen als dessen Optimierung.",
+    "hardware-119": "laufende Arbeit",
+    "hardware-121": "laufende Arbeit",
+    "hardware-123": "laufende Arbeit",
+    "zos-015": "Du „führst“ ein Programm nicht einfach aus, indem du dessen Namen eingibst. Arbeit wird über JES als <em>Job</em> eingereicht. Es handelt sich um eine bewusste, nachverfolgbare und ressourcenverwaltete Pipeline – nicht um eine Shell-Eingabeaufforderung. Diese Disziplin ist ein Merkmal, keine Einschränkung.",
+    "zos-069": "Jeder Schritt wird in eine Warteschlange gestellt, protokolliert und ist überprüfbar – genau aus diesem Grund wird Arbeit eingereicht und nicht einfach ausgeführt.",
+    "ops-025": "Lies jetzt noch einmal <a href=\"#cost\">Kosten &amp; Lizenzen</a>. Der Scheduler entscheidet, <em>wann</em> Arbeit läuft, und im Rahmen des rollenden Vier-Stunden-Durchschnitts ist das <em>Wann</em> Teil des Preises. Deshalb ist die Frage „Können wir diesen Job verschieben?“ ein Gespräch zwischen dem Betrieb, dem Anwendungsteam und einer Person, die für das Budget verantwortlich ist – und deshalb werden Änderungen am Zeitplan ebenso streng geregelt wie Codeänderungen.",
+    "hardware-063": "<span class=\"wt\">Specialty-Engine-Rechner</span><span class=\"try\">Ausprobieren: Erhöhe die <b>geeignete Arbeit</b> und schalte dann den zIIP ein – schau zu, wie die CP-Auslastung (und die Softwarerechnung) sinken.</span>",
+    "glossary-038": "Central Processor – eine Allzweck-Engine, auf der z/OS und andere Mainframe-Betriebssysteme laufen.",
+    "glossary-119": "Partitioned Data Set (Extended) – ein Dataset, das benannte Member enthält, ähnlich wie ein Ordner oder ein Archiv.",
+    "glossary-021": "Base Control Program – der Kern von z/OS, der die Arbeit verwaltet.",
+    "hardware-006": "Physisch gesehen sieht ein z17 wie ein bis vier miteinander verschraubte 19-Zoll-Racks aus. Die interessanten Komponenten sind die <strong>CPC-Drawer</strong> (CPC = Central Processor Complex – das Rechenherz der Maschine). Jeder Drawer enthält vier <strong>DCMs</strong> (Dual Chip Modules), jedes DCM enthält zwei <strong>Telum&nbsp;II</strong>-Prozessorchips, und jeder Chip verfügt über acht Allzweck-Cores sowie eine integrierte I/O-Engine und einen KI-Beschleuniger. Mit weiteren Drawern kommen Cores und Speicher hinzu – so skaliert die Maschine von einem bescheidenen „Max43“ bis zu einem „Max208“ mit 208 konfigurierbaren Cores.",
+    "security-007": "Genau dieser zentrale Trichter macht die Sicherheit des Mainframes prüfbar. Es gibt eine einzige Instanz, eine einzige Datenbank und eine einzige Aufzeichnung jeder Entscheidung – anstatt Berechtigungen, die über ein Dutzend Anwendungen verstreut sind, von denen jede ihr eigenes System entwickelt hat.",
+    "hardware-151": "Ein einzelnes z/OS-System zielt auf etwa <strong>fünf Neunen</strong> (99,999&nbsp;%, ~5&nbsp;Minuten/Jahr) ab. IBMs <strong>sieben Neunen</strong> (99,99999&nbsp;%, ~3,15&nbsp;Sekunden/Jahr) sind ein <em>Auslegungswert</em> für eine vollständige Konfiguration aus Parallel Sysplex, GDPS und HyperSwap – nicht für eine einzelne Maschine. Beide Werte sind real; sie beschreiben unterschiedliche Konfigurationen.",
+    "cost-039": "<strong>Tailored Fit Pricing</strong> (TFP) ist IBMs Antwort auf das Spitzenlastproblem. Anstatt die vier teuersten Stunden des Monats abzurechnen, wird abgerechnet, was du über das Jahr hinweg tatsächlich verbrauchst, zu einem vereinbarten Tarif. Der technische Effekt ist interessanter als der kommerzielle: Er beseitigt den Anreiz, Workloads nur zu begrenzen und umzuverteilen, um einer Spitze auszuweichen, und lässt die Teams Workloads dann laufen, wenn das Geschäft sie wirklich braucht. Viele Betriebe nutzen nach wie vor R4HA, viele sind umgestiegen, und nicht wenige fahren eine Mischform – rechne also damit, beiden zu begegnen.",
+    "virtualization-033": "Eine LPAR sieht <em>logische</em> Prozessoren; die Maschine hat <em>physische</em>. Eine naive Verteilung der logischen CPs auf alle physischen Cores zerstört die Cache-Lokalität. <strong>HiperDispatch</strong> ist das Zusammenspiel von PR/SM und z/OS, das die logischen CPs jeder LPAR an bestimmte physische Cores bindet (und an den Cache und Speicher, die ihnen am nächsten liegen) und die Arbeit bei geringer Nachfrage auf weniger CPs zusammenzieht. Der Gewinn sind bessere Cache-Trefferraten und besser vorhersagbare Leistung – genau deshalb zahlt sich der riesige L2-/virtuelle L3-Cache aus dem Abschnitt Hardware unter einer gemeinsam genutzten, virtualisierten Last überhaupt aus.",
+    "cost-005": "Die Maschine selbst ist eine Kapitalinvestition und teuer – doch für die meisten Betriebe stellt die wiederkehrende <strong>Software</strong>-Rechnung den größeren Posten dar, und im Gegensatz zum Budget für einen Serverraum schwankt dieser Betrag je nach deinem Workload. z/OS, CICS, Db2, IMS und MQ werden alle nach einem Modell abgerechnet, das davon abhängt, wie viel Prozessorkapazität du tatsächlich verbrauchst. Deshalb verbringt ein Mainframe-Team gerne zwei Wochen damit, die CPU-Auslastung eines nächtlichen Jobs zu reduzieren: Die Einsparung ist real, wiederkehrend und für den Finanzvorstand sichtbar.",
+    "hardware-072": "<span class=\"wt\">Warum eine einzige Angabe zur Kapazität irreführend ist</span><span class=\"try\">Ausprobieren: <b>Ändere den Workload</b> – gleiche Nenn-MIPS, sehr unterschiedliche geleistete Arbeit.</span>",
+    "hardware-076": "Tatsächlich für diesen Workload erbrachte Leistung",
+    "security-035": "Der schwierigste der drei Zustände sind Daten <em>in Nutzung</em> – entschlüsselt, im Arbeitsspeicher, gerade in Bearbeitung. Z begegnet diesem Problem mit <strong>„Secure Execution“</strong>, das einen Workload so isoliert, dass selbst der Hypervisor, der Host-Administrator und jeder mit physischem Zugriff deren Arbeitsspeicher nicht lesen kann. Der damit verbundene <strong>„Secure Service Container“</strong> bündelt eine Appliance in einer gehärteten LPAR, die keinerlei Anmeldung am Betriebssystem zulässt: Du stellst ein Image bereit und interagierst mit ihm ausschließlich über dessen eigene API. Beide Lösungen existieren aus demselben Grund – manchmal ist die Person, vor der du die Daten schützen musst, genau diejenige, die für den Betrieb der Maschine zuständig ist.",
+    "zos-030": "Unabhängig davon, welche Art du verwendest, gehen zwei Attribute damit einher, die eine Vielzahl von ansonsten rätselhaften Fehlern erklären. <strong>RECFM</strong> (Satzformat) gibt an, was ein Satz <em>ist</em>: <span class=\"mono\">F</span> (feste Länge), <span class=\"mono\">V</span> (variable Länge), <span class=\"mono\">FB</span> bzw. <span class=\"mono\">VB</span> (dasselbe, jedoch zu mehreren in einem physischen Block zusammengefasst). <strong>LRECL</strong> gibt an, wie lang ein Satz sein darf. Das ist der grundlegendste Unterschied zu den Dateien, die du gewohnt bist: Ein Dataset enthält keinen undifferenzierten Byte-Strom, den du selbst zerlegen musst – es weiß, was ein Satz ist, und lehnt Daten ab, die nicht der Struktur entsprechen, mit der es erstellt wurde.",
+    "toc-011": "<a href=\"#cost\"><span class=\"n\"><i>8</i>Kosten &amp; Lizenzen</span><span class=\"done\">✓</span></a>",
+    "toc-013": "<a href=\"#dev\"><span class=\"n\"><i>10</i>Entwicklung &amp; Modernisierung</span><span class=\"done\">✓</span></a>",
+    "toc-015": "<a href=\"#ai\"><span class=\"n\"><i>12</i>KI auf Z</span><span class=\"done\">✓</span></a>",
+    "toc-017": "<a href=\"#against\"><span class=\"n\"><i>13</i>Die Gegenargumente</span><span class=\"done\">✓</span></a>",
+    "zos-039": "Jobs beziehen sich <em>relativ</em> darauf – und genau darin liegt der Clou:",
+    "ops-049": "Den Betrieb beobachten",
+    "security-031": "Bei der Übertragung",
+    "security-032": "Bei der Nutzung",
+    "security-033": "Quantensicher",
+    "zos-062": "Ausgabe bleibt, bis",
+    "zos-063": "du sie liest oder löschst",
+    "next-033": "Benachbart, dann quer hinein",
+    "language-049": "Zwei Arbeitsmodi: <strong>Batch</strong> führt geplante Jobs über große Datenmengen aus; <strong>Online</strong> verarbeitet interaktive Transaktionen, die nicht fehlschlagen dürfen, in dem Moment, in dem sie anfallen.",
+    "glossary-054": "IBMs Dienstprogramm für Hochgeschwindigkeits-Sortieren, -Mischen, -Kopieren und Satzfiltern (ergänzt durch ICETOOL). Sortieren macht einen großen Teil der CPU-Zeit aus, die der Nachtbatch tatsächlich verbraucht.",
+    "network-024": "<span class=\"wt\">Welcher Netzwerkpfad?</span><span class=\"try\">Ausprobieren: Wähle, wo die beiden Enden liegen – der sinnvolle Mechanismus (und was er dich kostet) ändert sich.</span>",
+    "top-003@placeholder": "Seite oder Glossar durchsuchen…  (/ drücken)",
+    "glossary-005@placeholder": "Glossar filtern…  (z. B. JCL, Verschlüsselung, Engine)",
+    "cost-024": "Den einzelnen MLC-<em>Metriken</em> begegnest du auch unter ihren Abkürzungen; es sind einfach unterschiedliche Preiskurven, die auf dieselbe gemessene Kapazität angewendet werden: <strong>WLC</strong> (Workload License Charges) und die späteren Varianten <strong>AWLC</strong> und <strong>EWLC</strong> für kleinere Maschinen. Zwei weitere Feinheiten, die man beim Namen kennen sollte: <strong>Country Multiplex Pricing</strong>, das alle deine Maschinen in einem Land als einen einzigen Pool behandelt, statt jede einzeln zu bepreisen, und <strong>Container Pricing</strong>, das eine definierte Workload getrennt vom Rest abrechnet. Wenn über deinem Kopf über Verträge verhandelt wird, sind das die Begriffe, die herumfliegen.",
+    "hardware-004": "Ein Mainframe ist ein Satz russischer Matroschka-Puppen: Ein <strong>Frame</strong> enthält <strong>CPC-Drawer</strong>, ein Drawer enthält <strong>DCMs</strong>, ein DCM enthält <strong>Prozessorchips</strong> und ein Chip enthält <strong>Cores</strong>, eingehüllt in eine enorme Menge Cache. Diese Verschachtelung zu verstehen ist 80 % des Hardware-Verständnisses.",
+    "security-010": "<strong>Ressourcenprofile.</strong> Ein Profil schützt etwas – ein Dataset-Namensmuster, eine CICS-Transaktion, einen Operatorbefehl, einen TCP-Port – und enthält die Liste der Personen, die darauf zugreifen dürfen. Profile werden in <strong>Klassen</strong> gruppiert: <span class=\"mono\">DATASET</span> für Daten, <span class=\"mono\">FACILITY</span> für verschiedene Systemberechtigungen, <span class=\"mono\">SURROGAT</span> für „darf als dieser andere Benutzer agieren“ und viele weitere. Ein Profil kann <em>diskret</em> (eine bestimmte Ressource) oder <em>generisch</em> (ein Muster wie <span class=\"mono\">PROD.PAYROLL.**</span>) sein, und generische Profile sind der Grund, warum echte Installationen handhabbar bleiben.",
+    "ai-004": "Das neueste Kapitel der Plattform dreht sich um Intelligenz, nicht nur um Durchsatz. Das Verkaufsargument ist konkret und ungewöhnlich: Lass die KI <em>auf der Maschine laufen, auf der die Transaktion schon liegt</em>, sodass du jede Zahlung, jeden Anspruch oder jede Überweisung <strong>in dem Moment, in dem sie geschieht</strong> bewerten kannst – und nicht erst am nächsten Morgen in einem Bericht. Zwei Dinge machen das möglich: Accelerators, die genau dafür gebaut sind, und ein kurzer Softwarepfad von einem gewöhnlichen Modell bis aufs Silizium.",
+    "dev-002": "Abschnitt 10 · Entwicklung &amp; Modernisierung",
+    "dev-003": "Heute auf Z entwickeln",
+    "dev-007": "<strong>COBOL</strong> – nach wie vor das Rückgrat der Geschäftslogik. Absichtlich ausführlich formuliert (es liest sich fast wie Englisch) und hervorragend geeignet für die Verarbeitung von Sätzen mit festem Format mit dezimaler Genauigkeit. Es gibt eine überwältigende Menge davon, und es funktioniert.",
+    "doc-005": "<b>Teil eins</b> – Grundlagen",
+    "doc-006": "<b>Teil zwei</b> – Die Plattform im Detail",
+    "doc-007": "<b>Teil drei</b> – Einordnung &amp; Praxis",
+    "hardware-195": "I/O &amp; Netzwerk",
+    "virtualization-036": "Linux, KVM, Container &amp; OpenShift auf Z",
+    "hero-002": "Mainframe? Kein Hexenwerk.",
+    "os-004": "Auf einem Z können mehrere verschiedene Betriebssysteme nebeneinander laufen, jedes in seiner eigenen LPAR. Sie sind weniger Konkurrenten als vielmehr Spezialisten. Hier erfährst du, wofür jedes einzelne <em>gut</em> ist – und am Ende, was aus dem fünften geworden ist, von dem man immer noch mal was hört.",
+    "hero-006": "SEIT DU HIER BIST",
+    "ops-007": "Über die <strong>Hardware Management Console</strong> (HMC) steuerst du die Maschine selbst: LPARs definieren und aktivieren, Gewichte und Prozessoren zuweisen, Firmware installieren, die Maschine einschalten. Sie kommuniziert mit den beiden redundanten <strong>Support-Elementen</strong> im Frame. Nur sehr wenige Personen haben Zugriff, und alles wird protokolliert."
+  },
+  "js": {
+    "3. Why is moving work to a zIIP such a strong cost lever?": "3. Warum ist die Verlagerung von Arbeit auf einen zIIP ein so wirksamer Kostenhebel?",
+    "Initial Program Load: powering up and loading the operating system.": "Initial Program Load: Hochfahren und Laden des Betriebssystems.",
+    "Packages two Telum II processor chips. Four DCMs per drawer. Chips within a DCM talk over a fast M-Bus; DCMs interconnect via X-Bus, and drawers link via A-Bus in a NUMA star topology.": "Enthält zwei Telum-II-Prozessorchips. Vier DCMs pro Drawer. Die Chips innerhalb eines DCMs kommunizieren über einen schnellen M-Bus; die DCMs sind über den X-Bus miteinander verbunden, und die Drawers sind über den A-Bus in einer NUMA-Stern-Topologie vernetzt.",
+    "The zIIP is on, but this workload has": "Der zIIP ist aktiviert, aber dieser Workload hat",
+    "HSM. Secure Execution (confidential computing) can isolate a workload so that even the hypervisor and operators can’t read its memory.": "HSM. Secure Execution (Confidential Computing) kann einen Workload so isolieren, dass selbst der Hypervisor und die Operator deren Speicher nicht lesen können.",
+    "Latency uses the standard rule of thumb of roughly 1 ms of round trip per 100 km of fibre. Illustrative teaching model — real designs depend on your storage, your workload and your regulator.": "Für die Latenz gilt die Standard-Faustregel von etwa 1 ms Round-Trip-Zeit pro 100 km Glasfaserkabel. Illustratives Lehrmodell – tatsächliche Auslegungen hängen von deinem Speicher, deinem Workload und deiner Regulierungsbehörde ab.",
+    "idle": "Leerlauf",
+    "guaranteed weight share — because the idle LPAR(s) donated their unused capacity. Nothing is wasted: weights only bind when everyone is busy.": "Garantierte Gewichtsverteilung – da die untätigen LPARs ihre ungenutzte Kapazität zur Verfügung gestellt haben. Nichts geht verloren: Die Gewichtsverteilung greift nur, wenn alle ausgelastet sind.",
+    "Above the Bar": "Oberhalb der Bar",
+    "Below the Bar": "Unterhalb der Bar",
+    "Below the Line": "Unterhalb der Line",
+    "Above the Bar · 64-bit · 2 GB – 16 EB": "Oberhalb der Bar · 64-Bit · 2 GB – 16 EB",
+    "Below the Bar · 31-bit · 16 MB – 2 GB": "Unterhalb der Bar · 31-Bit · 16 MB – 2 GB",
+    "Below the Line · 24-bit · 0 – 16 MB": "Unterhalb der Line · 24-Bit · 0 – 16 MB",
+    "▲ The Bar — 2 GB (the 31-bit ceiling)": "▲ Die Bar – 2 GB (die 31-Bit-Obergrenze)",
+    "▲ The Line — 16 MB (the 24-bit ceiling)": "▲ Die Line – 16 MB (die 24-Bit-Obergrenze)",
+    "The original": "Ursprünglich lag die Grenze bei",
+    "limit, inherited from the System/360’s 24-bit addressing. Code and control blocks that still assume this keep working — so every modern address space": "und war von der 24-Bit-Adressierung des System/360 vorgegeben. Code und Steuerblöcke, die das noch voraussetzen, funktionieren weiter – deshalb trägt jeder moderne Address Space diese Region",
+    "carries this region at the bottom. Backward compatibility, made physical.": "am unteren Ende. Rückwärtskompatibilität, physisch umgesetzt.",
+    ". That boundary became known as “the Bar.” Most traditional application storage sits between the Line and the Bar.": ". Diese Grenze wurde als „die Bar“ bekannt. Der Großteil des Speichers für traditionelle Anwendungen liegt zwischen der Line und der Bar."
+  },
+  "fixes": [
+    [
+      "\\bDB2\\b",
+      "Db2"
+    ],
+    [
+      "\\bE/A\\b",
+      "I/O"
+    ],
+    [
+      "\\bGrüner Bildschirm\\b",
+      "Green Screen"
+    ],
+    [
+      "\\bgrüner Bildschirm\\b",
+      "Green Screen"
+    ],
+    [
+      "\\bgrünen Bildschirm\\b",
+      "Green Screen"
+    ],
+    [
+      "CPC-Drawer-Einheiten",
+      "CPC-Drawer"
+    ],
+    [
+      "\\bKlick (auf|dich|hier|einfach)\\b",
+      "Klicke \\1"
+    ]
+  ]
+}

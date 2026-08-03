@@ -6,3 +6,20 @@
 
 # Source decks / reference PDFs (not distributed with the guide)
 /New to Z/
+
+# i18n tooling: generated artifacts (the dictionary sources are committed)
+tools/i18n/base.html
+tools/i18n/injected.html
+tools/i18n/*.html
+tools/i18n/dom.html
+tools/i18n/harvest_de.json
+tools/i18n/de_ui.json
+tools/i18n/de_js.json
+tools/i18n/de_rx.json
+tools/i18n/de_parts.json
+tools/i18n/.roundtrip.json
+tools/i18n/.units_report.json
+tools/i18n/prev/
+tools/i18n/*.txt
+tools/i18n/*.png
+!tools/i18n/README.md

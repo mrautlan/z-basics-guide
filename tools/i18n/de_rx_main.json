@@ -1,0 +1,134 @@
+[
+[
+"^Check yourself · (\\d+) questions$",
+"Zur Kontrolle · $1 Fragen"
+],
+[
+"^Check yourself · (\\d+) question$",
+"Zur Kontrolle · $1 Frage"
+],
+[
+"^STAGE (\\d+)$",
+"STUFE $1"
+],
+[
+"^STEP (\\d+)$",
+"SCHRITT $1"
+],
+[
+"^(\\d+) of 6$",
+"$1 von 6"
+],
+[
+"^(\\d[\\d,]*) of (\\d[\\d,]*) terms$",
+"$1 von $2 Begriffen",
+"n"
+],
+[
+"^(\\d[\\d,]*) terms$",
+"$1 Begriffe",
+"n"
+],
+[
+"^(\\d[\\d,]*) req/s dropped$",
+"$1 Anfr./s verworfen",
+"n"
+],
+[
+"^(\\d[\\d,]*) req/s$",
+"$1 Anfr./s",
+"n"
+],
+[
+"^up, serving (\\d[\\d,]*) requests per second\\. Activate to fail it\\.$",
+"aktiv, bedient $1 Anfragen pro Sekunde. Aktivieren, um ihn ausfallen zu lassen.",
+"n"
+],
+[
+"^(\\d+) units on CP$",
+"$1 Einheiten auf CP"
+],
+[
+"^(\\d+) units on zIIP$",
+"$1 Einheiten auf zIIP"
+],
+[
+"^(\\d+) units$",
+"$1 Einheiten"
+],
+[
+"^(\\d+)% delivered$",
+"$1 % geleistet"
+],
+[
+"^(\\d+)% now$",
+"jetzt $1 %"
+],
+[
+"^(\\d+)% of the machine right now$",
+"gerade $1 % der Maschine"
+],
+[
+"^guaranteed ≥ (\\d+)% \\(weight share\\)$",
+"garantiert ≥ $1 % (Gewichtsanteil)"
+],
+[
+"^([+~]?)(\\d[\\d,]*) MSU$",
+"$1$2 MSU",
+"n"
+],
+[
+"^\\((\\d+) qualifiers\\)$",
+"($1 Qualifier)"
+],
+[
+"^\\((\\d+) qualifier\\)$",
+"($1 Qualifier)"
+],
+[
+"^(\\d+) years after the previous stop$",
+"$1 Jahre nach der vorherigen Station"
+],
+[
+"^(\\d+) year after the previous stop$",
+"$1 Jahr nach der vorherigen Station"
+],
+[
+"^~(\\d+\\.\\d+) ms$",
+"~$1 ms",
+"n"
+],
+[
+"^(\\d+\\.\\d+) ms$",
+"$1 ms",
+"n"
+],
+[
+"^(\\d+) ms$",
+"$1 ms"
+],
+[
+"^Night (\\d+) created$",
+"Nacht $1 erzeugte"
+],
+[
+"^(\\d+) jobs did not run\\.$",
+"$1 Jobs sind nicht gelaufen."
+],
+[
+"^(\\d+) job did not run\\.$",
+"$1 Job ist nicht gelaufen."
+],
+[
+"^night (\\d+)$",
+"Nacht $1"
+],
+[
+"^(\\d+) km$",
+"$1 km"
+],
+[
+"^Option (\\S+) selected\\.",
+"Option $1 gewählt."
+]
+]

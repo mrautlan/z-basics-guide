@@ -36,27 +36,51 @@ How it works:
 
 The guide is organized as scrollable sections, each with a hands-on widget:
 
-| Section | Highlights |
-|---|---|
-| Orientation | Myth flip-cards · timeline scrubber (S/360 → z17) |
-| Language | Mainframe ↔ distributed terminology translator (~25 terms) |
-| Hardware | Explorable CPC diagram (frame → drawer → chip → core → cache) · specialty-engine calculator · sysplex failure demo · EBCDIC↔ASCII byte viewer |
-| Virtualization | LPAR partitioning sandbox |
-| Operating systems | Workload → OS picker |
-| z/OS | Virtual-storage explorer · dataset-name builder · annotated JCL walkthrough · green-screen ISPF/SDSF emulator |
-| Development | Tabbed code viewer (COBOL / REXX / JCL / Python) |
-| Security | Encryption explorer (at rest / in flight / in use / quantum-safe) |
-| AI on Z | Telum II on-chip inference and Spyre accelerators |
-| Next steps | Ordered learning-path roadmap + resource cards |
-| Glossary | Filterable glossary (~90 acronyms) |
+| # | Section | Highlights |
+|---|---|---|
+| 1 | Orientation | Myth flip-cards (7, incl. "it's not an AS/400") · timeline scrubber (S/360 → z17) |
+| 2 | Speak the language | Key-terms primer · mainframe ↔ distributed terminology translator (~25 terms) |
+| 3 | Hardware | Explorable CPC diagram (frame → drawer → chip → core → cache) · specialty-engine calculator · sysplex failure demo · EBCDIC↔ASCII byte viewer · Capacity on Demand · **DR distance/RPO trade-off** |
+| 4 | Virtualization | LPAR partitioning sandbox · HiperDispatch · DPM |
+| 5 | Operating systems | Workload → OS picker · z/VSE → 21CS VSEn |
+| 6 | z/OS fundamentals | Virtual-storage explorer · dataset-name builder · annotated JCL walkthrough · green-screen ISPF/SDSF emulator · **GDG generation stepper** · utilities (IDCAMS/DFSORT/IEBGENER) · middleware depth (CICS/IMS/Db2/MQ, two-phase commit) |
+| 7 | **Networking** | **Network-path picker (HiperSockets / SMC-D / SMC-R / OSA)** · **Sysplex Distributor request-flow with failover** · SNA/VTAM · TN3270 · AT-TLS |
+| 8 | Cost & licensing | MSU/MIPS · R4HA vs Tailored Fit pricing model · MLC metrics · SCRT |
+| 9 | Running the machine | HMC vs system console · WTOR console · **batch-schedule Gantt with failure propagation** · **message-ID / abend decoder** · who-do-you-ask picker |
+| 10 | Dev & modernization | Tabbed code viewer (COBOL/REXX/JCL/HLASM/PL/I/Python) · compile→link→bind · incumbent SCM (Endevor/ChangeMan/ISPW) · test & debug tooling |
+| 11 | Security | RACF access ladder · encryption explorer (at rest / in flight / in use / quantum-safe) |
+| 12 | AI on Z | Telum II on-chip inference · Spyre · inference pipeline · three-lenses toggle |
+| 13 | The case against | The five objections that hold up, and when leaving makes sense |
+| 14 | Where to go next | Ordered learning-path roadmap + resource cards |
+| — | Glossary | Filterable glossary (~185 terms) |
 
-Global features: sticky scroll-spy table of contents, `/`-to-focus search, light/dark theme toggle, reading-progress bar, per-section quiz completion tracking, and print styling.
+Global features: sticky scroll-spy table of contents, `/`-to-focus search, **English ⇄ German language switch**, light/dark theme toggle, reading-progress bar, per-section quiz completion tracking, and print styling.
+
+## Languages
+
+The guide ships in **English and German** in the same file. Use the `EN | DE` switch in the header; the choice is remembered per device (`localStorage['ibmz-lang']`) and applied before first paint.
+
+- The switch is **instant** — no reload, no navigation, and it keeps your place on the page.
+- Everything the reader sees is translated: prose, headings, the table of contents, widget output, quizzes, tooltips, search result labels, `aria-label`s, `alt` text, the page `<title>` and the meta description. Numbers follow German conventions (`3.336.805`, `5,5 GHz`).
+- Deliberately **not** translated, because translating them would be wrong: code samples (COBOL/JCL/REXX/HLASM/PL-I/Python), the ISPF/SDSF green-screen panels and console output, message IDs, RACF keywords, glossary acronyms (the German text explains them), product names and Redbook titles.
+- With JavaScript off, the page stays English and the `<noscript>` notice appears in both languages.
+
+The German is produced with the **DeepL API** and a hand-built domain glossary,
+then reviewed and corrected. The reader is addressed informally (*du*), and the
+terms German mainframe practitioners actually use stay English — Dataset, Job,
+Batch, LPAR, Sysplex, Core, Cache, Drawer, Frame, Workload, *the Line* and *the
+Bar*. German typography is followed rather than the English source's: en dashes
+(`–`) rather than em dashes, `„…“` quotes, and a non-breaking space before every
+unit and `%`. See [`tools/i18n/README.md`](tools/i18n/README.md) for how to
+re-run or extend the translation, and §14–15 of the handover doc for what the
+automated checks can and cannot catch.
 
 Content is grounded in current IBM Z facts (IBM z17 / Telum II generation) and verified against IBM Documentation and Redbooks. A "Sources & corrections" appendix inside the page documents the references and where older source decks were corrected.
 
 ## Design principles
 
 - **One self-contained `.html` file** — all CSS and JS inline and vanilla; no frameworks, no CDN, no external fetch.
+- **Bilingual from one source** — the German dictionary lives in the same file; the switch never re-fetches or re-navigates.
 - **System font stacks only** — no web fonts.
 - **Hand-authored inline SVG** diagrams and hand-rolled JS widgets — no stock imagery or clip art.
 - **Accuracy over completeness** — no invented model numbers, capacities, or dates.
@@ -70,6 +94,7 @@ Content is grounded in current IBM Z facts (IBM z17 / Telum II generation) and v
 ├── index.html                 # GitHub Pages entry point — redirects to the guide
 ├── .nojekyll                  # Serve as-is on Pages (skip the Jekyll build)
 ├── ibm-z-basics-HANDOVER.md   # Detailed build/handover notes: architecture, conventions, how to edit safely
+├── tools/i18n/                # German translation source + the coverage/verification harness
 ├── New to Z/                  # Source decks / reference PDFs (git-ignored — not published)
 └── README.md
 ```
@@ -79,3 +104,5 @@ See [`ibm-z-basics-HANDOVER.md`](ibm-z-basics-HANDOVER.md) for the full file arc
 ## Editing
 
 Because everything lives in a single file, edit [`ibm-z-basics.html`](ibm-z-basics.html) directly and refresh the browser. The handover doc explains the internal structure (core engine IIFE, per-section script blocks, CSS custom-property theming) before you make changes.
+
+**If you add or change reader-visible text, add the German too.** Prose elements carry a `data-i18n="<key>"` attribute and the German lives in the `window.IBMZ_DE` dictionary near the top of the scripts; text a widget renders is translated by content via the same dictionary's `js` map. A missing key is not an error — it simply leaves that string in English — so untranslated additions fail quietly. Section 13 of the handover doc explains the mechanism and how to verify coverage.

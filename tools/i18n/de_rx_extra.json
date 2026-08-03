@@ -1,0 +1,7 @@
+[
+[
+"^Every write is waiting about ([\\d.]+)\\s*ms for the far site to answer, and a batch job doing millions of writes pays it every time\\. Zero data loss is intact, but you are buying it with throughput — which is exactly the point at which shops move to a three-site design instead\\.$",
+"Jeder Schreibvorgang wartet etwa $1 ms auf die Antwort der entfernten Seite, und ein Batch-Job mit Millionen von Schreibvorgängen zahlt dafür jedes Mal einen hohen Preis. Der Null-Datenverlust bleibt zwar erhalten, aber du bezahlst dafür mit Durchsatz – und genau das ist der Punkt, an dem Betriebe stattdessen auf ein Drei-Standort-Design umsteigen.",
+"n"
+]
+]

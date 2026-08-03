@@ -1,11 +1,13 @@
 # Handover — `ibm-z-basics.html` (interactive IBM Z beginner's guide)
 
 **For:** the next AI agent (or human) picking up this work.
-**Status:** ✅ Complete and validated. Single HTML file; Session 2 added embedded z17 photos, an **AI on Z** section, and one opt-in external embed (IBM's z17 360° tour).
-**Deliverable (current working copy):** `/Users/maximilianrautland/Downloads/new_to_z_html/ibm-z-basics.html` (~378 KB).
+**Status:** ✅ Complete and validated. Single HTML file, now **bilingual (EN/DE)** — see §13. Session 2 added embedded z17 photos, an **AI on Z** section, and one opt-in external embed (IBM's z17 360° tour).
+**Deliverable (current working copy):** `/Users/maximilianrautland/Downloads/new_to_z_html/ibm-z-basics.html` (~1.32 MB).
 **Original plan file:** `/Users/maximilianrautland/.claude/plans/task-build-a-curried-dongarra.md`
-**Date built:** 2026-07-28. **Last updated:** 2026-07-28 (Session 2).
+**Date built:** 2026-07-28. **Last updated:** 2026-07-31 (Session 5 — bilingual EN/DE).
 
+> ⚠️ **The page is now bilingual — read [§13](#13-session-5-2026-07-31--the-guide-is-now-bilingual-english--german) before you touch any reader-visible text.** Adding English prose without its German key silently ships an untranslated string.
+>
 > ⚠️ **Read [§10](#10-session-2-2026-07-28-continued--everything-changed-since-the-first-build) first.** A second session changed a lot. Where §10 disagrees with §1–§9, **§10 wins** — especially on the AI products (watsonx Code Assistant for Z is gone → **IBM Bob**; **watsonx Assistant for Z** added), the relaxed offline/imagery constraints, and the environment/tooling notes (WebSearch is blocked, not WebFetch).
 
 ---
@@ -292,3 +294,421 @@ Fact-checked **all 282 factual claims** across the 11 sections against **IBM Doc
 The "Real code on z/OS" widget (`#w-code`) now has **6 tabs** (added **HLASM** and **PL/I** after JCL). The tab switcher is generic (toggles `[data-pane]` by `data-p`), so it needed only: two `<button data-p="hlasm"|"pli">` in `#code-tabs` (added `flex-wrap:wrap` so 6 tabs don't clip on mobile), two `<div data-pane>` panes with `<code data-lang="hlasm"|"pli">`, and two new `IBMZ.hl` branches. Both new snippets compute the same **INTCALC** compound-interest calc as the others (HLASM uses packed-decimal `ZAP`/`MP`/`SRP` with standard STM/LM entry linkage; PL/I uses `FIXED DEC`). Highlighters use the same placeholder technique (`ZzZnZzZ`) — HLASM: full-line `*` comments + `'…'` literals + opcode/directive keywords + numeric operands (register equates not needed; numeric registers used); PL/I: `/* */` comments + `'…'` strings + keywords (`gi`) + numbers. `IBMZ.hl` lang set is now **{jcl, cobol, rexx, python, hlasm, pli, bash, yaml}**. `highlightAll` colors `display:none` panes fine (querySelectorAll ignores display). Verified: 0 JS/runtime errors, literals survive highlighting (no tag-mangling), renders cleanly light/dark.
 
 **Deliberately left as-is** (defensible / user declined): "Z = zero downtime" (branding, unsourceable to a URL); z/VM CP-67 "1967" (IBM redbook says V1 1968, CP-40 ~1964); z/VSE listed among z17 OSes (z17's supported set per SG24-8580 is z/OS/z/VM/z/TPF/Linux/KVM; z/VSE's successor is VSEn); "EAL5+" (IBM docs say EAL5; BSI cert is augmented); quantum-safe presented as a 4th "state of data" (pedagogical); the verbatim "MIPS tables are NOT adequate…" quote (LSPR substance confirmed; exact wording is on login-gated ResourceLink); directional stats 30 B/day and ~80% corporate data (already labelled directional/unaudited in-page).
+
+---
+
+## 12. Session 4 (2026-07-31) — coverage-gap pass (new **Networking** section + 8 subsections)
+
+A thorough concept-coverage review of the guide against IBM Documentation (and IBM's own *z/OS basic skills* curriculum) found several genuine gaps. All were implemented. **Note: §1–§11 above are now stale on section numbering — the page has 14 numbered sections, not 13.**
+
+> The Seismic-backed `mcp__product-knowledge__*` MCP was **unreachable** this session (DNS: `ENOTFOUND …cirrus.ibm.com`). All facts were verified with `mcp__zskills__search_ibm_docs`. That MCP has now been down/unavailable in two consecutive sessions — do not plan around it.
+
+### 12.1 New section 7 · Networking (`#network`)
+The largest gap: the guide had physical connectivity (FICON/OSA/RoCE) but nothing on how traffic reaches an application. IBM's own beginner curriculum devotes a whole part to networking. Added: **z/OS Communications Server** (both stacks in one product), **SNA/VTAM** + **LU** + **Enterprise Extender**, **TN3270** (and why 3270 panels shaped the UI), **HiperSockets** (IQD CHPID, internal LAN) / **SMC-D** / **SMC-R** / OSA, **static VIPA → DVIPA → Sysplex Distributor** (the network half of the sysplex promise), **AT-TLS**, plus a go-deeper on file transfer (FTP, Connect:Direct) tied back to the EBCDIC trap.
+Widgets: `#w-netpath` (endpoint → sensible mechanism, with latency/CPU bars) and `#w-sdflow` (5-stage inbound request flow + click-to-fail systems). Quiz `#quiz-network`.
+
+**Renumbering done:** Cost 7→8, Ops 8→9, Dev 9→10, Security 10→11, AI 11→12, Case-against 12→13, Next 13→14. Updated: kickers (literal `·`, *not* `&middot;`), `data-n` (zero-padded), section divider comments, TOC `<i>n</i>` labels + new `#network` entry, the "Sections 1–13 tick off" note, hero "Fourteen sections", and **five in-prose `Section N` cross-references**. Stale `/* Section N */` script comments were left alone (they were already inconsistent before this session).
+
+### 12.2 Additions inside existing sections
+- **Hardware §3:** "Capacity you own but haven't switched on" — **Capacity on Demand** (On/Off CoD, **CBU**, **CPE**), framed off the existing "every core is identical" idea. **IODF/HCD** named in the I/O-subsystem paragraph. **STP** added to the sysplex block as the time-sync prerequisite. New "Surviving the loss of a whole site" — **RPO/RTO**, **Metro Mirror** (sync) / **Global Mirror** (async) / **Metro/Global Mirror** (3-site), GDPS + HyperSwap as the automation layer, DR tests. Widget `#w-dr` (distance slider × replication mode → RPO + added write latency; uses the ~1 ms per 100 km round-trip rule of thumb, labelled as such).
+- **z/OS §6:** **RECFM/LRECL** ("a dataset knows what a record is"); **DFSMS** classes + **DFSMShsm** (why a cold dataset is slow to open); **GDGs** with relative `(0)/(-1)/(+1)` + widget `#w-gdg`; a utilities table (**IDCAMS, DFSORT, IEBGENER/IEBCOPY, ADRDSSU**) framed as the platform's `cp`/`sort`; a go-deeper on **SYS1.PARMLIB / PROCLIB / LINKLIB** + concatenation; **zFS** in the USS sentence. Middleware deepened from four one-paragraph cards to include **CICS regions / CICSPlex / transaction IDs / COMMAREA vs channels+containers**, **IMS DB vs IMS TM**, **Db2 BIND / access path / RUNSTATS+REORG**, and **two-phase commit / syncpoint / RRS** — the actual mechanism behind the guide's repeated integrity claims. Go-deeper on **Db2 Analytics Accelerator (IDAA)** and **Data Virtualization Manager**.
+- **Ops §9:** "The batch schedule" — schedulers by name (**IBM Workload Scheduler**/TWS/OPC, **BMC Control-M**, **CA 7**), **batch window**, **critical path**, and why downstream jobs stopping is the design working. Widget `#w-sched` is a mini-Gantt: click a job to fail it (downstream → "did not run"), plus a multiplier on the POST job that pushes the finish past 06:00 to teach the critical path. "When it goes wrong" — **SYSLOG/OPERLOG**, **LOGREC**, dumps + **IPCS**, **Health Checker**. "Reading the system's own language" — widget `#w-msgid` decodes `IEF403I`, `IEE600I`, `ICH70001I`, `IEF238D`, `$HASP395`, `S0C7`, `S0C4`, `U4038` into prefix / number / type, with the `I W E A D` suffix legend.
+- **Dev §10:** "From source to something that runs" (compile → link-edit/**binder** → **load module**/program object → **Db2 BIND**, and why DBB exists). "The tool you will probably actually find" — **Endevor**, **ChangeMan ZMF**, **ISPW**, and the honest framing that migrating to Git is about relocating approvals and audit, not files. "Testing and debugging" — **zUnit**, **z/OS Debugger**, **Fault Analyzer**, **File Manager**, test-data masking, plus **Wazi aaS** and **ZD&T**.
+- **Cost §8:** **SCRT** named; **WLC/AWLC/EWLC**, **Country Multiplex Pricing**, **Container Pricing**; cross-reference that a CoD decision *is* a licensing decision.
+- **Orientation §1:** 7th myth card — **"Mainframe, AS/400 — same thing"** (IBM i is Power, not Z). Sustainability/energy bullet added to "why organizations still run them", labelled as vendor-marketed.
+- **Virtualization §4:** **DPM** (Dynamic Partition Manager) note.
+
+### 12.8 `#w-sdflow` redesigned to match the house pattern (2026-07-31, follow-up)
+The first build of "Follow a request in" reused the **quiz option** class (`.opt` + `.sel`) for its stage buttons and put the step number inline with a long title. `.opt` is styled for quiz answers, not for a stage rail, so the chips came out cramped, unevenly sized and visually unlike anything else on the page.
+Rebuilt to mirror the **existing stage explorer** in the AI section (`#aipipe-stages`, `.aip-chip`) exactly — that is the guide's established pattern for this shape of widget, so it should be copied rather than reinvented:
+- Chips are `flex:1 1 140px;min-width:140px`, `padding:9px 11px`, `border-radius:9px`, `1px solid var(--line)` on `var(--surface)`; content is a mono `STAGE n` label (`.66rem`, `letter-spacing:.08em`, `var(--blue)`) over a `font-weight:600` short title in `var(--ink)`. Selected → `background:var(--blue-tint)` + `border-color:var(--blue)`, plus `aria-pressed`.
+- Stage titles were split into a **short** chip label (`s`) and the **full** heading (`t`, formatted `n · Title`) — long titles were much of why the old version looked bad.
+- Arrow separators match aipipe's: `align-self:center;color:var(--muted);font-weight:700`, `aria-hidden="true"`.
+- The detail pane is now a `.card` (`padding:16px 18px`, `font-weight:650` title, body in `var(--ink-2)`) instead of a `.callout`.
+- The SYS1/SYS2/SYS3 fail/restore chips reuse the same chip recipe (mono status label over bold name) instead of `.opt`/`.wrong`: up = `var(--ok)` label on `var(--surface)`, down = `var(--danger)` label + border with `opacity:.8`. They sit below a `border-top:1px solid var(--line-soft)` divider so the two interactions read as separate.
+No new CSS and no new classes beyond the JS hooks `.sdf-chip` / `.sdf-sys`. Verified in light and dark, plus the active states (stage 3 selected, SYS2 down → status correctly reads `SYS1, SYS3`). Classes `.sd-stage` / `.sd-sysbtn` and the `.opt`/`.arw` usage are gone (grep count 0).
+
+### 12.9 Diagram sizing fix — the four SVGs were scaling up (2026-07-31, follow-up)
+**Symptom:** the four hand-authored diagrams (CPC explorer, Parallel Sysplex, PR/SM & LPARs, JCL/JES pipeline) looked huge next to everything else, and their labels were bigger than body text.
+**Cause:** all four are authored in a **720-unit viewBox** but had only `width:100%` and **no `max-width`** (`.dg{width:100%…}`, and an inline `style="width:100%…"` on the CPC SVG). So they stretched to the full *content* column, not the prose column. Measured at a 1440px viewport: content column 1155px, diagrams **1040px = 1.44× scale**, so the authored `.dg .lbl` 13px rendered at **18.8px** — larger than the 17px body — and the diagrams were ~46% wider than the **714px** prose column (`p{max-width:var(--measure)}`, 70ch). The 720-unit viewBox ≈ 714px is clearly deliberate: they were drawn to sit 1:1 against the prose.
+**Fix — and note the false start, because the width convention here is easy to get wrong.**
+This stylesheet has **two** width conventions, and diagrams belong to the second:
+- **Prose** (`p`) is pinned to `--measure` (70ch ≈ **714px**) and does *not* grow with the viewport.
+- **Structural components** (`table.data`, `.widget`, `.grid`, `figure`) fill the **whole content column** — 1040px at a 1440px viewport, **1507px at 1920px**.
+
+The first attempt capped the diagrams at `--measure`, which made them 714px — visibly *too small*, because a diagram is a structural component, not prose. But they cannot simply fill the column either: unlike a table (whose text is fixed-px HTML and doesn't care how wide its box is), **everything inside a viewBox scales together**, so at 1920px a full-width diagram is 2.09× and the 13px labels would render at ~27px. Diagrams therefore need a cap — just a much larger one than the prose measure.
+- Added **`--dia-max:900px`** to `:root` as the single knob, used by `.dg`, `.svgwrap` and `.svgwrap + figcaption`. 900 ÷ 720 = **1.25×**, so the authored 13px labels render at **~16.3px** — just under the 17px body text, and matching the visual weight of the adjacent `table.data` text. Retune in one place if needed.
+- `.svgwrap + figcaption{max-width:var(--dia-max);text-align:left}` — captions match the diagram's width and left edge rather than being centred across the full column (same reasoning as `figure.shot.narrow figcaption`). Figure diagrams stay **left-aligned**, so their left edge lines up with the prose, tables and widgets.
+- The CPC SVG's inline style is `max-width:100%` (so the wrapper's `--dia-max` governs it — don't reintroduce a hard px value there) plus `#cpc-svg{margin-inline:auto}`: it is the one diagram inside a **widget pane** rather than the prose flow, so it centres in its pane instead of leaving a large gap on the right. (`#cpc-svg` *is* the `.svgwrap` div; the JS injects the `<svg>` into it.)
+**Verified by measurement, not eyeball** — 900×413 / 900×400 / 900×250 / 900×550 at both 1440px **and 1920px** (the cap holds, so wide monitors no longer inflate the text), 0.97× at 768px, no horizontal overflow at any width, `.svgwrap` never scrolls. Checked in light and dark.
+**Measuring gotcha:** the temp harness page is a *copy* of the HTML. After editing, **regenerate it** — measuring a stale copy once made a working fix look like it had no effect.
+**Known, pre-existing:** below ~500px the diagrams shrink to ~0.6× (labels ~8px), because `width:100%` has no lower bound. That behaviour is unchanged by this fix (a `max-width` only caps the top end). `.svgwrap{overflow:auto}` suggests the original author may have intended a `min-width` + horizontal scroll on phones instead; deliberately **not** changed here, as it is a separate tradeoff and was not part of the reported problem.
+
+### 12.3 Glossary
+**+65 entries → 184 total** (`#gloss-count` renders "184 terms"). Then **re-sorted the entire `<dl id="gloss-list">`** by a normalized key (strip non-alphanumerics, lowercase) — a pure reorder, verified **0 byte delta** and identical row multiset. Do this again if you add entries: inserting relative only to *existing* rows leaves new rows unsorted against each other, which is what happened on the first pass. Also added to `GLOSS_LINK` (hover/jump linker): `HiperSockets, Sysplex Distributor, AT-TLS, GDG, IPCS, zFS, SCRT, DVIPA, TN3270, Two-phase commit`.
+
+### 12.4 New IDs
+Section `#network`; widgets `#w-netpath`/`#netpath-body`, `#w-sdflow`/`#sdflow-body` (+`#sd-sys`, `#sd-status`), `#w-dr`/`#dr-body`, `#w-gdg`/`#gdg-body`, `#w-sched`/`#sched-body`, `#w-msgid`/`#msgid-body`; quiz `#quiz-network`. No new CSS was needed — everything reuses `.widget/.wh/.wb`, `.card`, `.tile`, `.callout(.warn/.fun)`, `.grid two|three`, `.seg`, `.bar`, `.opt(.sel/.wrong)`, `.control`, `.lbl`, `.mono`, `.note`, `.src`, `table.data`, `details.deeper` and the CSS variables.
+
+### 12.5 Verification (all green)
+`node` inline-script syntax: **23 scripts / 0 errors**. Headless Chrome (`alarm`-wrapped, own `--user-data-dir`, then `pkill`): **0 runtime errors**; live DOM confirms every new widget rendered (mechanism card, stage detail, system chips, RPO tiles, GDG table, Gantt rows, message breakdown) and **zref 37→45, zdef 36→44, quiz questions 49→53** vs the pre-edit baseline. Tag balance checked across the whole document (div 548/548, section 17/17, p 276/276, li 124/124, td 68/68 …). Hygiene: **0 NUL bytes**, `target="_blank"`/`rel="noopener"` **37/37**, no `src="http"`/`@import`/`url(http`, accuracy traps still **0** (`inferences per second`, `watsonx Code Assistant`, `RAID for RAM`). All five in-prose `Section N` cross-references manually re-verified against the new numbering.
+
+### 12.7 Scrollbar theming fix (2026-07-31, follow-up)
+**Symptom:** in light mode the scrollbars were too dark; dark mode looked fine.
+**Cause:** the page declared only `<meta name="color-scheme" content="light dark">` and had **no** CSS `color-scheme`. That meta tells the browser the page supports both, so the browser rendered native UI (scrollbars, form controls) from the **OS** `prefers-color-scheme` — not from the page's `data-theme`. An OS-dark reader toggling the page to light therefore got dark scrollbars on a white page (and the inverse bug existed too: OS-light + page-dark gave light scrollbars on a dark page).
+**Fix — two declarations, no hard-coded colors, no new selectors:**
+- `color-scheme:light` added inside `:root` (which is `html`, and is also the JS-off default) and `color-scheme:dark` inside `html[data-theme="dark"]`. Native UI now follows the page theme in both directions. Specificity is already correct (`0,1,1` beats `0,1,0`).
+- `color-scheme:dark` added to the `.code,.term` rule, because those panes use `--term-bg` and are **dark in both themes** — without it, light mode would have put a light scrollbar on a black code pane.
+Scrollable regions audited before fixing: the document, `nav.toc`, `#search-results`, `.svgwrap` (all theme surfaces → inherit from `html`) and `.code,.term` (always dark → the override). Verified by screenshot in both modes, including a code pane forced to show vertical *and* horizontal scrollbars in light mode: pane scrollbars stay dark, page scrollbar is light. If you add another permanently-dark scrollable surface, give it `color-scheme:dark` too.
+
+### 12.6 Deliberately hedged
+Vendor attributions for **ChangeMan ZMF** and **ISPW** were left off (both products changed hands; Endevor→Broadcom is safe). GDPS variant names and any specific kilometre limit for synchronous replication were **not** asserted — distance is described qualitatively plus the physics rule of thumb. Sustainability percentages were not quoted, only the direction. Nothing in `New to Z/` was re-mined; this pass was gap-driven and IBM-Docs-verified.
+
+
+---
+
+## 13. Session 5 (2026-07-31) — the guide is now bilingual (English ⇄ German)
+
+A full German translation and an in-page language switch. **Nothing was removed and no widget script was rewritten.** File grew ~1.02 MB → **~1.32 MB** (the German dictionary is ~300 KB of inline JS; the 5 embedded JPEGs are still the bulk). All §1 hard constraints still hold: one self-contained file, inline vanilla CSS/JS, system fonts, no new external resources.
+
+### 13.1 What the reader gets
+- An `EN | DE` segmented control in the header (`#langsw`, styled from the existing `.seg` recipe, sized to the 40 px header row). Choice persists in `localStorage['ibmz-lang']` and is applied to `<html lang>` **in the head script, before first paint**, next to the existing theme init.
+- The switch is **in-place**: no reload, no navigation, scroll position kept.
+- Translated: all prose, headings, TOC, part rules, footer, hero, glossary definitions, every widget's output, all 13 quizzes, the term-hover tooltips, search-result kind labels, `aria-label` / `title` / `placeholder` / `alt` / `data-sec`, `<title>` and the meta description. Numbers use German conventions (hero counter → `3.159.340`; `5,5 GHz`; `2,88 GB`).
+- **Deliberately left English** (translating these would be wrong): code samples in `#w-code`, the ISPF/SDSF green-screen panels and console output, message IDs, RACF keywords (`NONE`…`ALTER`, `UACC`, `SPECIAL`), glossary `<dt>` acronyms (the German `<dd>` explains them), product names, Redbook titles, `IBM Documentation:` link labels, and the quiz's fake RAS expansions.
+- Tone: **“du”** (see §15 — this was formal “Sie” until Session 7), IBM-German register. Technical terms German practitioners actually use stay English (Mainframe, Dataset, Batch, Job, LPAR, Sysplex, Core, Cache, Drawer, Frame, Workload, Storage).
+
+### 13.2 Architecture — two dictionaries, one engine
+The engine is a single new IIFE inserted **immediately after the core engine script**, preceded by the generated dictionary script. Read the comment block at the top of it; the short version:
+
+**(1) Static prose — `data-i18n` + positional text-node swap.**
+Every translatable element carries `data-i18n="<sec>-<nnn>"` (1083 of them); elements that only need translated attributes carry `data-i18a="<key>"` (52). The German value is authored as **full HTML** so the sentence reads naturally, but at run time only its **text nodes are copied across, positionally**. Elements, ids, classes, `href`s and inline styles are **never replaced** — so nothing a widget script holds a reference to is destroyed and no link breaks. There is an `innerHTML` fallback if the structure ever mismatches; `IBMZ.i18n.audit().mismatched` must stay empty (it does).
+
+> **Consequence for translators:** the German must keep the **same number of content text nodes in the same order** as the English. In practice that means keeping every `<strong>`/`<em>`/`<a>`/`<span>` in place and phrasing around them. German compounding often removes a leading space (`</strong>-Kapazität`); that is fine and expected.
+
+**(2) Widget output — translated on the DOM, by content.**
+The 23 section scripts were **not touched**. Everything they render is translated by looking the text up: exact text-node match → `&nbsp;`-flattened retry → leading-affix retry (`"3. …"`, `"· …"`, `"▶ …"`, `"✓ …"`) → 32 anchored regex rules for strings built by concatenation (`"Check yourself · 4 questions"`, `"3,000 req/s"`, `"85% delivered"`, `"STAGE 2"`) → an (unused) substring-pair list as a last resort. A **MutationObserver** re-applies it on every re-render, which is why no widget needed a change. Regex rules may carry a `"n"` flag to reformat captured numbers to German separators.
+
+**(3) Reverting is exact.** The English original is stored **on the node** (`__en`) rather than in a reverse map, so switching back is byte-exact even for text a widget produced *after* the switch. Verified: `#content` textContent length returns to exactly 166 116 chars on every round trip.
+
+### 13.3 The five places existing JS had to change (all small)
+1. **Core engine** — `W.IBMZ` now also exports `resetSearch()`; the search index caches heading + prose text, so a switch must drop it.
+2. **Hero counter** — `fmt()` now passes the page language to `toLocaleString()`.
+3. **Term auto-linker (`#4`)** — made **re-runnable**: `pop` and the document-level listeners are created once (`var pop=null, wired=false;` outside `run()`), and `run` is exposed as `IBMZ.relinkTerms`. On a switch the engine unwraps every `a.zref`, `normalize()`s the affected parents, deletes the `#zdef-*` spans, clears `data-terms-linked`, swaps the prose, then re-runs the linker — so definitions and surface forms are re-read in the new language. Counts stay stable across switches (44 zrefs / 44 zdefs / 1 `.zpop`), which is the regression test.
+4. **Translator filter** — it filtered its own English JS data, so a German query found nothing. It now also matches `IBMZ.i18n.tr(...)` of each field. (Typing `Datei` finds `Dataset`.)
+5. **`<noscript>`** — now bilingual and no longer a translation unit (with JS off there is no switcher).
+
+Also fixed while in there: the Orientation heading said “five myths” but there are **seven** cards (the AS/400 one was added in Session 4 without updating the count).
+
+### 13.4 How it was produced (tooling lives in `/tmp/i18n`, regenerate if needed)
+Everything is generated by a re-runnable `build.py` that starts from the **pristine** original and applies: key injection → 8 anchored `sub1()` patches → CSS → switcher markup → dictionary + engine. Supporting scripts: an offset-preserving HTML tokenizer (`htmlmap.py`) so the hand-authored markup is **never re-serialized** (verified byte-identical round trip), `extract.py`/`inject.py` (unit selection — proved **0 orphan text runs, 0 nested units, 0 uncovered prose text nodes**), `check.py` (validates keys exist, text-node counts match, no HTML entities in attribute values — `setAttribute` would show them literally), and an async headless-Chrome harness that clicks/drags/types through every widget and dumps every text node it can produce.
+
+### 13.5 Verification (all green, and how to repeat it)
+- `node` inline-script syntax: **25 scripts / 0 errors**.
+- Round trip `en→de→en→de→en` in headless Chrome: **0 JS errors**; `zref` 44, `zdef` 44, `zpop` 1, `[data-i18n]` 1082, `#content [id]` 348, links 124, ranges 8, buttons 358 — **all constant**; `mismatched: []`; German body 186 718 chars, English restores to **exactly** 166 116 every time.
+- Coverage audit: harvest every text node in English, harvest again in German, diff. **3 146 → 3 166 nodes; 201 unchanged**, and every one of those 201 is a product name, acronym expansion, book title, Unix command or glossary term that must stay English. (The audit skips hosts `gloss-list`, `g-*`, `kt-*` and code/terminal panes.)
+- Hygiene: **0 NUL bytes, 0 stray control characters**, only the `data:` favicon `<link>`, no `src="http"`/`@import`/`url(http`, `target="_blank"` / `rel="noopener"` **37/37**, accuracy traps still 0 (`inferences per second`, `watsonx Code Assistant`, `RAID for RAM`).
+- Screenshots checked in German: hero, §2, §6, §9 in **dark** mode, plus header/TOC. Terminal panes correctly remain English.
+
+> **Two gotchas worth knowing.** (a) The harness must `await` a macrotask between an interaction and reading the DOM — MutationObserver callbacks are microtasks, so a synchronous read samples *pre-translation* text and produces a huge false-positive list. (b) The §10.6 control-byte hazard is real: writing the engine's `deNum()` via the editing tool left two raw `U+0001` bytes. Assert `[hex(ord(c)) for c in src if ord(c)<9 or 13<ord(c)<32] == []` after any tricky JS edit — `build.py` does.
+
+### 13.6 Adding or changing text from now on
+- **New prose:** give the element a `data-i18n="<sec>-<nnn>"` key and add the German to `IBMZ_DE.ui`. Keep the text-node count identical.
+- **New attribute text:** `data-i18a` on the element, dictionary key `"<key>@aria-label"`. Use **literal characters, not HTML entities** — attributes are applied with `setAttribute`.
+- **New widget text:** add the exact English string to `IBMZ_DE.js`. If it is built by concatenation around a value, add an anchored rule to `IBMZ_DE.rx` instead.
+- **A missing key is not an error** — it silently leaves that string English. So the only way to know you are complete is the coverage audit in §13.5. Run it.
+- Never translate inside `pre`, `code`, `.code`, `.term`, `.zref`, `.sr-only` or anything marked `data-noi18n` (the hero counter is) — the engine skips those on purpose.
+
+---
+
+## 14. Session 6 (2026-07-31) — the German was re-translated with DeepL
+
+The §13 German was LLM-authored in one pass. Its *terminology* was already right
+(Drawer, Satz, Job, Dataset, Core, Workload kept), but the prose read as
+translationese: English idioms carried over word for word (`Zwei Attribute
+reisen mit`, `Eine stille Voraussetzung`, `Verfügbarkeitstrick`, `der tiefste
+Unterschied`), and there was at least one pre-1996 spelling (`numeriert`). This
+session replaced all of it. **Nothing outside the dictionary changed** except one
+CSS rule (§14.5) — the engine, the widget scripts and the markup are untouched.
+
+### 14.1 What was produced
+- **1017 prose units** re-translated from the English (the same 65 stay English
+  on purpose — that list is now recorded as `skip` in `de_terms.json` rather
+  than being an accident of coverage).
+- **41 attribute values** (`aria-label`, `title`, `placeholder`, `alt`,
+  `data-sec`). `data-sec` labels the section in **search results**, so it is
+  reader-visible and is translated; `data-match` is the auto-linker's surface
+  forms and stays English.
+- **958 widget strings**, **32 regex rules**, `<title>` + meta description.
+- ~200 k characters through the DeepL API; ~582 k including the back-translation
+  pass, against the 1 M free-tier monthly limit.
+
+### 14.2 How it is produced now
+`tools/i18n/retranslate.py` over `tools/i18n/dl.py`, steered by
+`de_terms.json` (glossary / per-section overlays / protected labels / pinned
+strings / per-section context / skip list) and finished by `de_overrides.json`
+(hand corrections, each carrying the reason). `tools/i18n/README.md` is the
+operating manual. Four things there are not guessable:
+
+1. **`ignore_tags` is silently ignored under `tag_handling=html`, and must be a
+   JSON array** (`["k"]`) not a comma-separated string. The pipeline therefore
+   uses XML tag handling with code-ish spans wrapped in `<k>`.
+2. **`&nbsp;` does not survive DeepL** — it comes back as a plain space. It is
+   restored *by rule* (number + unit, month + year, product + number), which is
+   what DIN 5008 wants anyway.
+3. **Per-section glossaries matter more than a big one.** A *message* is a
+   **Meldung** on the console and a **Nachricht** in MQ; a *record* is a
+   **Satz** in z/OS and an **Aufzeichnung** in an audit log. One glossary for the
+   whole guide gets one of each pair wrong. The Free tier allows exactly one
+   glossary to exist, so it is deleted and recreated as sections change.
+4. **`context` is the single highest-leverage parameter.** Without it *drawer*
+   is a **Schublade**; with a sentence of section context it is a **Drawer**.
+
+### 14.3 Keeping the positional text-node contract
+44 of 1017 units came back from tag handling with a different text-node count
+(German reorders, and DeepL merges two runs into one). `repair()` escalates:
+
+1. **Sentinels** — markup replaced by `⟦n⟧` markers and translated as continuous
+   prose. DeepL carries the markers with the phrase they wrap and never collapses
+   two runs, so structure survives *and* the German reads best. Fixed 43 of 44.
+2. Same text under different knobs (HTML handling, strict formality).
+3. **Node-by-node — last resort.** It translates fragments out of context and
+   produces broken grammar (`ist ein <em>konzipiert</em> Abbildung`). Exactly one
+   unit landed here (`cost-024`) and was then written by hand.
+
+`check.py` reports **0 problems** and **0 "inline structure differs"** warnings —
+emphasis lands on the same words as the English throughout. The 40 remaining
+edge-whitespace warnings are legitimate German word order; `fix_edges()` only
+ever *adds* a space, and only where the right-hand run starts a word of its own,
+because a German compound is *supposed* to close a boundary English leaves open
+(`<em>Notfall</em>kapazität`).
+
+### 14.4 German typography, deliberately
+- **En dash, not em dash.** Duden sets the parenthetical dash as a
+  Halbgeviertstrich; the English source's em dashes read as an anglicism. The
+  German edition uses `–` throughout and the English still uses `—`.
+- `„…“` quotes, `3.336.805` / `5,5 GHz` separators, non-breaking space before
+  every unit and before `%`.
+- Orphaned quotes are removed with a **bracket-matching** pass, not by counting:
+  DeepL likes to quote a term it does not recognise, and replacing that text node
+  with a pinned term can strip one half of the pair. Counting removes the wrong
+  one — `„Alles verschlüsseln“` lost its closing quote that way.
+
+### 14.5 One thing the engine cannot reach
+`.widget.key > .wh .wt::before { content:"Key idea" }` is **CSS generated
+content**, not a text node, so no dictionary entry can touch it — it was English
+in the §13 edition too. The engine does set `lang` on `<html>`, so the German now
+lives in a rule right next to the original:
+
+```css
+html[lang="de"] .widget.key > .wh .wt::before{content:"Kernidee"}
+```
+
+Any future `::before` label needs the same treatment.
+
+### 14.6 What the automated checks could not see
+`tools/i18n/review.py` (categorised: glue / terms / articles / typography /
+facts / consistency / leftover English) and `roundtrip.py` (German → English,
+ranked against the original) between them found the mechanical faults: a
+compound split by a space, `die Workload` where German wants *der*, `E/A` for
+`I/O`, `DB2` for `Db2`, and four TOC entries whose number `<i>` had swallowed the
+first word of the title (`<i>10Dev</i> Entwicklung …`).
+
+**Two of the worst defects were only visible in a screenshot.** The
+virtual-storage widget had translated the z/OS terms of art *the Line* and *the
+Bar* as `Zeile` (a line of text) and `Durchschnitt` (an average) — while the
+prose two paragraphs above correctly kept `die Line` and `die Bar`. And in
+§11, `generics are how real sites stay sane` had become `reale Websites`;
+`site` means a mainframe installation everywhere else in the guide
+(`Standort`). Both passed structure, terminology and round-trip checks.
+**Run `./shot.sh de … ` and look at the result.**
+
+### 14.7 Verification (all green)
+- `node` inline-script syntax: **25 scripts / 0 errors**.
+- `check.py`: **validation OK**, 0 problems.
+- `run_verify.sh` `en→de→en→de→en`: 0 JS errors; `zref` 44, `zdef` 44, `zpop` 1,
+  `[data-i18n]` 1082, ids 348, links 124, ranges 8, buttons 358 — **all constant
+  across all five columns**; `mismatched: []`; German body 210 854 chars,
+  English restores to **exactly** 166 116 every time; search, tooltip and range
+  probes all pass.
+- `audit.py`: 3 207 German text nodes, 148 unchanged from English — all product
+  names, acronym expansions, book titles, Unix commands, the bilingual
+  `<noscript>`, and the distributed-world column of the translator. Nothing
+  sentence-like is untranslated.
+- Screenshots reviewed in German: hero, §2, §3, §6, §8, §9, §10, §11, §12.
+
+### 14.8 If you change reader-visible text
+Unchanged from §13.6 — but the dictionary is now *generated*, so prefer editing
+`de_terms.json` / `de_overrides.json` and re-running
+`check.py` → `applyov.py` → `inject_dict.py`, rather than hand-editing
+`de_ui_*.json`. `applyov.py` validates every hand correction against the English
+text-node count and **refuses** one that would break the page.
+
+---
+
+## 15. Session 7 (2026-08-01) — the German now duzt
+
+The edition addressed the reader as **“Sie”**; it now uses **“du”** throughout.
+
+**This was a re-translation, not a find-and-replace.** German T-V distinction
+reaches into verb conjugation, imperatives, reflexives and possessives all at
+once — `Sie haben` → `du hast`, `Klicken Sie auf` → `klicke auf`, `Sie sich` →
+`du dich`, `Ihrem Workload` → `deinem Workload` — so patching the German would
+have produced agreement errors everywhere. DeepL's `formality` parameter does it
+grammatically, so everything was re-translated with `prefer_less`.
+
+### 15.1 Where the register is decided
+`FORMALITY` in `tools/i18n/dl.py` (env override `DEEPL_FORMALITY`). One constant,
+one place. `repair()`'s retry knobs were changed from *neutral* formality to
+*strict* — neutral falls back to DeepL's German default, which is `Sie`, so the
+retries used to be able to silently reintroduce it.
+
+### 15.2 What had to be redone by hand
+- **14 of the 51 unit overrides** and 1 js override were written in Sie-form and
+  were rewritten. `applyov.py` re-validates each against the English text-node
+  count, so a bad rewrite fails loudly rather than shipping.
+- **`de_terms.json` → `context._base`** now instructs informal address; the
+  context string is what keeps DeepL from drifting back mid-batch.
+- **`de_rx_extra.json`**'s prose rule still carried `doch Sie erkaufen` — regex
+  replacements are not units and are not covered by the unit checks, so they need
+  looking at separately.
+- **`review.py`**'s BANNED list had a rule *requiring* Sie. It fired on all 223
+  correct `du` forms. Inverted checks are worse than no checks.
+
+### 15.3 Two traps this exposed
+1. **`do_attrs()` silently dropped the 16 `data-sec` values.** They had been
+   hand-added on top of a generated file, and the re-run overwrote it — attribute
+   coverage fell 41 → 25 and nothing failed. `data-sec` is now generated from the
+   pinned section titles (it is *not* wiring: it labels the section in search
+   results), so a re-run cannot lose it again. If you hand-add to a generated
+   file, expect to lose it.
+2. **A sentence-initial `Sie` is usually *they*.** `check_register()` flags them
+   separately rather than rewriting: all five hits were English `They have run…`,
+   `They are applied…`, `They're not competitors…` — correct German. A blind
+   replace would have broken every one.
+
+### 15.4 Imperative style
+DeepL mixes short and long du-imperatives. The guide settled on the **-e form**
+where the verb allows it (`Wähle`, `Nutze`, `Ändere`, `Erhöhe`), so `Klick` was
+normalised to `Klicke` — anchored on the following word, because `„Ein-Klick“-
+Neuschreiben` is a noun compound. `Lies` and `Gib` have no -e form; `Probier` and
+`Schau` are left short, where the long form reads stilted.
+
+### 15.5 Verification
+- `check.py` **validation OK**; 1017 units, 41 attribute values, 958 widget
+  strings, 32 regex rules.
+- 25 inline scripts / 0 parse errors.
+- `run_verify.sh`: all counts constant across `en→de→en→de→en`,
+  `mismatched: []`, German body 203 017 chars (down from 210 847 — du-forms are
+  shorter), English restores to exactly 166 116.
+- Register: **432 du/dir/dich/dein forms, 0 `Ihnen`/`Ihre` forms.** 20 capitalised
+  `Sie` remain and every one is third person: 7 take a *singular* verb
+  (`Sie ist`, `Sie kostet`, `Sie kommuniziert` — "it", a feminine noun) and 13 a
+  plural verb matching an English `They…`. Formal address takes the plural, which
+  is what makes the singular cases provable; `check_register()` now uses exactly
+  that rule and lists only the 11 plural cases for a human.
+- `audit.py`: 3 201 German text nodes, 153 unchanged from English — all
+  deliberate. `review.py --live` otherwise clean apart from the documented false
+  positives.
+- Screenshots reviewed: hero, §6, §9.
+
+## 16. Session 8 (2026-08-03) — German diagram labels overran their boxes
+
+**Symptom:** in the German edition, labels in the hand-authored SVG diagrams were
+wider than the boxes holding them — the words spilled out over the box edges.
+
+**Cause:** the four diagrams are drawn to fit their *English* labels 1:1, with no
+horizontal slack anywhere. German compounds run 15–45 % longer
+(`Input queue` → `Eingabewarteschlange`, `Radiator cooling` →
+`Kühlung über Kühlrippen`), and nothing in the page reflows an SVG — a `<text>`
+neither wraps nor shrinks, so it simply drew past its `<rect>`.
+
+Measured with the new `tools/i18n/measure_dg.py` (below): **14 of 73 in-box
+labels overflowed or went tight in German; 0 in English.** Worst case
+`Eingabewarteschlange`, needing **+51 units in a 116-unit box**.
+
+### 16.1 The fix — a wider canvas for `de`, not smaller type
+Making the text smaller was not an option: fitting `Eingabewarteschlange` into
+116 units needs roughly 0.65× font, far below the rest of the page. So the boxes
+grow instead, and the canvas grows with them:
+
+| diagram | viewBox `en` | viewBox `de` | rendered `en` → `de` |
+|---|---|---|---|
+| JES pipeline (`.dg-jes`) | 720×200 | **844**×200 | 900px → 1040px |
+| PR/SM & LPARs (`.dg-lpar`) | 720×320 | **836**×320 | 900px → 1040px |
+| CPC explorer (`#cpc-svg`) | 720×440 | **754**×440 | 900px → 940px |
+| Parallel Sysplex (`.dg-sysplex`) | 720×330 | *unchanged* | 900px (unchanged) |
+
+The rendered width grows **in step with the canvas**, so every diagram still
+renders at ~1.25× the units it was drawn at, in both languages. That is the
+property worth protecting: at the 1440px design width German labels measure
+**16.0–16.3px against English's 16.3px** — identical type size, identical stroke
+weights, identical gaps between boxes. Only the boxes get roomier. The German
+diagrams are correspondingly 40–140px wider on the page, which puts the widest at
+1040px inside a 1055px content column — the same full-column width the tables and
+widgets already use, so this does not introduce a new width convention.
+
+The Sysplex diagram needed only its shared-DASD panel widened (270 → 300 units)
+and there was already free canvas to its right, so it keeps 720 and its
+`--dia-max`. Don't "fix" its asymmetry with the other three.
+
+### 16.2 Where each piece lives
+- **Geometry: CSS**, in the `German diagram fit` block next to the `.dg` rules.
+  Box widths use SVG2 geometry properties (`rect{width:…}`), column shifts use
+  `transform:translateX()` on `<g>` wrappers, and the JES divider uses
+  `d:path()`. Being CSS keyed on `html[lang="de"]`, it reverts by itself on a
+  switch back to English and needs no hook of its own — which is also what makes
+  it work for the CPC diagram, whose SVG is built by JS in English and then
+  translated on the DOM.
+- **Canvas: `dgFit()`** in the i18n module. CSS cannot set `viewBox`, so this
+  swaps it from `data-vb-de` on the four SVGs. It stashes the authored English
+  value on the element the first time it runs, so English restores exactly what
+  was authored rather than a hardcoded copy. Called from `applyMeta()` (every
+  switch) and again on `DOMContentLoaded` — at boot the CPC explorer has not
+  injected its `<svg>` yet.
+- **Markup:** the JES stages are wrapped in `<g class="st1…st5">` and the LPAR
+  columns in `<g class="lp lp1…lp4">`, so one transform moves a whole column —
+  box, sub-labels, incoming arrow and phase caption together. The arrow *into* a
+  stage lives inside that stage's group, which is what makes the shifts come out
+  right with the gaps unchanged.
+
+**No `data-i18n` element's tag or class was touched** — the phase captions and
+the CF-links label are wrapped in a `<g>` carrying the class rather than having
+one added to the keyed `<text>`. `en.json` records each unit's tag/class, so
+adding a class there would have silently desynced the manifest from the HTML.
+Verified: all 1082 live units still match `en.json` on tag and class.
+
+### 16.3 `tools/i18n/measure_dg.py` (new)
+Renders the guide in Chrome and reports, per diagram label, the room left
+between the end of the text and the right edge of its box — the check that says
+which boxes need to grow and by how much. `measure_dg.py de|en`.
+
+It measures with `getBoundingClientRect`, i.e. after the CSS width overrides and
+group transforms have applied, then divides by the diagram's scale so numbers
+read in authored units. **Reading the `x`/`width` attributes instead is the trap**
+— they still say 720/116 and everything looks fine. The pass condition is a
+right-hand gap no smaller than the label's left inset, so a label that merely
+touches its border still counts as too tight.
+
+### 16.4 Verification
+- `measure_dg.py de`: **0 of 73 in-box labels tight, 0 past the canvas edge**
+  (was 14). `measure_dg.py en`: still 0, all four viewBoxes back at 720, scale
+  1.250 — English is untouched.
+- `run_verify.sh`: all counts constant across `en→de→en→de→en`,
+  `mismatched: []`, German body 203 017, English restores to 166 116 — the same
+  figures as §15. No JS errors.
+- `check.py` **validation OK**.
+- viewBox round-trip asserted over `en→de→en→de`: swaps to the `de` value and
+  back to the authored one, four times, no drift.
+- CPC explorer still interactive in German: every hotspot selects and shows its
+  German detail text.
+- Screenshots reviewed in both languages, light and dark.
+
+**Known, unchanged:** below ~1100px the diagrams are governed by `width:100%`
+rather than `--dia-max` and shrink without a floor (§12.9 records this and left
+it alone). Because the German canvas holds more units in the same rendered box,
+German labels there are ~15 % smaller than English — 11.4px vs 13.4px at 1100px,
+5.4px vs 6.3px at 390px. Nothing overflows at any width (the scale is uniform, so
+fit is width-independent); this is legibility on small screens, and it was
+already poor in English. The real fix is the `min-width` + horizontal scroll that
+`.svgwrap{overflow:auto}` hints at, for both languages at once.
