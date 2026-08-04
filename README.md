@@ -34,7 +34,11 @@ How it works:
 
 ## What's inside
 
-The guide is organized as scrollable sections, each with a hands-on widget:
+The guide reads as a **documentation site**: 14 chapters split across 48 short pages, one page at a time, with a breadcrumb, a hierarchical contents tree, an "In this article" outline, and a next/previous pager. Each chapter opens with what you'll learn and ends with a knowledge check.
+
+It is still **one file**. Navigation is a small client-side hash router, so every page has its own URL (`ibm-z-basics.html#/hardware/processors`), browser back/forward work, and any link can be shared — while the file stays self-contained, offline and emailable. With JavaScript off it falls back to the original single scroll.
+
+The chapters, each with a hands-on widget:
 
 | # | Section | Highlights |
 |---|---|---|
@@ -54,7 +58,7 @@ The guide is organized as scrollable sections, each with a hands-on widget:
 | 14 | Where to go next | Ordered learning-path roadmap + resource cards |
 | — | Glossary | Filterable glossary (~185 terms) |
 
-Global features: sticky scroll-spy table of contents, `/`-to-focus search, **English ⇄ German language switch**, light/dark theme toggle, reading-progress bar, per-section quiz completion tracking, and print styling.
+Global features: breadcrumb navigation, a collapsible chapter tree with a title filter and a progress meter, an "In this article" outline per page, a next/previous pager, `/`-to-focus search that jumps straight to the right page, **English ⇄ German language switch**, light/dark theme toggle, per-chapter knowledge-check tracking, and print styling (printing still produces the whole guide as one document).
 
 ## Languages
 
@@ -95,6 +99,7 @@ Content is grounded in current IBM Z facts (IBM z17 / Telum II generation) and v
 ├── .nojekyll                  # Serve as-is on Pages (skip the Jekyll build)
 ├── ibm-z-basics-HANDOVER.md   # Detailed build/handover notes: architecture, conventions, how to edit safely
 ├── tools/i18n/                # German translation source + the coverage/verification harness
+├── tools/chapterize/          # The chapter-split transform + the routing test harness
 ├── New to Z/                  # Source decks / reference PDFs (git-ignored — not published)
 └── README.md
 ```
@@ -103,6 +108,15 @@ See [`ibm-z-basics-HANDOVER.md`](ibm-z-basics-HANDOVER.md) for the full file arc
 
 ## Editing
 
-Because everything lives in a single file, edit [`ibm-z-basics.html`](ibm-z-basics.html) directly and refresh the browser. The handover doc explains the internal structure (core engine IIFE, per-section script blocks, CSS custom-property theming) before you make changes.
+Because everything lives in a single file, edit [`ibm-z-basics.html`](ibm-z-basics.html) directly and refresh the browser. The handover doc explains the internal structure (core engine IIFE, chapter router, per-section script blocks, CSS custom-property theming) before you make changes.
+
+**Two rules the navigation depends on.** Chapter `<section>`s must stay **flat direct children of `#content`** — the inline term linker selects `#content > section[id]`, so nesting them in a wrapper silently removes all 44 term links. And the router `<script>` must stay **between the core engine and the German dictionary**: it needs `window.IBMZ`, and the i18n engine snapshots every `data-i18n` element exactly once, at its own boot.
+
+After any change, run both harnesses:
+
+```bash
+./tools/chapterize/run_routecheck.sh   # 36 routing/navigation checks
+./tools/i18n/run_verify.sh             # language round trip; textContent must restore byte-exact
+```
 
 **If you add or change reader-visible text, add the German too.** Prose elements carry a `data-i18n="<key>"` attribute and the German lives in the `window.IBMZ_DE` dictionary near the top of the scripts; text a widget renders is translated by content via the same dictionary's `js` map. A missing key is not an error — it simply leaves that string in English — so untranslated additions fail quietly. Section 13 of the handover doc explains the mechanism and how to verify coverage.

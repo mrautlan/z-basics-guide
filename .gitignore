@@ -23,3 +23,8 @@ tools/i18n/prev/
 tools/i18n/*.txt
 tools/i18n/*.png
 !tools/i18n/README.md
+
+# chapterize tooling: generated artifacts (the scripts + harness are committed)
+tools/chapterize/*.html
+tools/chapterize/*.txt
+tools/chapterize/*.png

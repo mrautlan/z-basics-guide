@@ -814,3 +814,280 @@ being wrong — `Raumheizer` for *space heater*, *panel* → `Fenster` in
 section: `Decode a message — and an abend` renders as **„und einen Abend“** — an
 *abend* is an abnormal end, not an evening. That one is a genuine mistranslation
 and worth a fix, in `ops`.
+
+---
+
+## 18. Session 10 (2026-08-04) — the guide is now 48 routed chapter pages
+
+The one long scroll became a Microsoft-Learn-shaped documentation site:
+breadcrumb, a hierarchical left nav, one chapter page at a time, an
+"In this article" right rail, and a prev/next pager. **Still one
+self-contained file** — no build step, no framework, no external fetch, opens
+from `file://`. All §1 hard constraints hold.
+
+### 18.1 The rule that shapes everything
+
+Sections stay **flat direct children of `#content`**. The term auto-linker
+selects `#content > section[id]`; nesting leaves inside wrapper `<div>`s would
+silently delete all 44 inline term links. So splitting a chapter means
+**inserting a `</section><section …>` boundary** at an existing `<h3>` — never
+moving or reordering content. `tools/chapterize/split.py` is that transform and
+asserts it.
+
+17 sections → **48**. Each carries `data-route`, `data-chapter`, `data-part`.
+The 18 `<h3>`s that begin a new leaf were promoted to `<h2>` **in the source**,
+which is safe; the "never re-tag" rule applies to *runtime* replacement, which
+orphans an entry in the cached `unitEls` array.
+
+### 18.2 Where the code lives
+
+| Piece | Location |
+|---|---|
+| `html.routed` set before first paint, + watchdog | head init script (~line 22) |
+| Routed layout CSS | one block after the `nav.toc` rules, plus three `@media` overrides appended last |
+| Router + nav/crumb/rail/pager builders | **one IIFE between the core engine and the German dictionary** |
+| Route-aware search `go()` | core engine |
+| Route-aware term jump | term auto-linker's click handler |
+| `rebuildNav()` hook + second `sweep` | i18n `setLang()` |
+
+**The router's position is load-bearing.** It must be *after* the core engine
+(needs `window.IBMZ`) and *before* the i18n engine (`indexUnits()` snapshots
+`[data-i18n]` exactly once and is not re-runnable).
+
+### 18.3 Two-stage boot
+
+Label text depends on the language, so:
+
+1. **At parse time** — read the route table from the DOM, assign heading ids,
+   reveal the active leaf. No text involved, so it cannot flash English.
+2. **At `DOMContentLoaded`** — build the nav chrome. By then the i18n engine has
+   run `applyUnits()` synchronously, so every heading is already in the right
+   language and the chrome just *reads* it.
+
+`html.routed` is added in the **head** script so the stylesheet hides the other
+47 chapters before first paint. Because that risks a blank page if anything
+downstream throws, the head script also arms a watchdog: if the router has not
+set `data-router-ok` by `DOMContentLoaded`, the class is removed and the page
+degrades to the full scroll. With JS off the class is never added at all.
+
+### 18.4 Why almost no new dictionary entries were needed
+
+Nav labels, breadcrumbs, rail entries and pager titles are **read from the live
+`<h2>`/`<h3>` text**, which `applyUnits()` has already translated. `setLang()`
+calls `IBMZ.rebuildNav()` and the whole nav re-reads itself in the new language.
+Part labels come from the three existing `.part-rule` elements (`doc-005/6/7`).
+
+Only 14 chrome strings + 14 chapter intros needed German. **Note `lookup()`
+never consults `ui`** — so a JS-built label cannot be translated through a
+`data-i18n` key; it must either be copied from an already-translated element (as
+here) or have a `js`/`rx` entry.
+
+**Two traps this exposed.**
+
+1. **`setLang` order.** It disconnects the MutationObserver and runs
+   `sweep(D.body)` *before* the `rebuildNav()` hook, so every node the rebuild
+   creates would stay English. `setLang` therefore sweeps **a second time** after
+   `rebuildNav()`; `__i18n`/`__en` make the repeat pass idempotent. If you add
+   more JS-built chrome, it is covered by that second sweep — don't move it.
+2. **Rail anchors must be language-stable.** Heading ids are
+   `'h-' + heading.getAttribute('data-i18n')`, never a slug of the visible text —
+   a slug would differ in German and break every rail link on a switch. Setting
+   `id` fires no observer record (`id` is not in `attributeFilter`).
+
+### 18.5 Progress compatibility
+
+`IBMZ.quiz` now keys completion on `section.dataset.chapter || section.id`. A
+quiz lives in its own `#<chapter>-check` leaf, but `localStorage['ibmz-progress']`
+still uses the original 14 chapter ids, so progress saved by earlier versions of
+the page keeps working. **Don't change this key.**
+
+### 18.6 Deep links and back-compat
+
+Hash-only routing — **no `pushState`**, which can throw `SecurityError` on
+`file://`. Resolution order: `#/slug` → a `data-route` → otherwise
+`getElementById(hash).closest('#content > section[data-route]')` → else Home.
+That last fallback is what makes the 17 legacy targets, the ~184 runtime `g-*`
+glossary ids and every widget-injected id land on the right page without a
+hard-coded table. Note `id="ah"` is an SVG `<marker>`, not navigable.
+
+### 18.7 `zSlide` guard
+
+`zSlide` measures `el.scrollHeight`, which is **0** under a `display:none`
+ancestor, so an animated open would run 0→0 and leave a `.deeper` body collapsed.
+An `if(!el.offsetParent)` guard now jumps to the final state. Unreachable today
+(all callers are gesture-driven) but reachable the moment anything pre-opens a
+collapsible in a leaf that has not been shown.
+
+### 18.8 Never delete these ids
+
+`#toc`, `#navtoggle`, `#scrim`, `#themebtn`, `#progress`, `#search`,
+`#search-results`. `paintTheme()` has no null guard, so a missing id throws
+before `window.IBMZ` is assigned — which takes all 21 widget scripts with it.
+
+### 18.9 Tooling (`tools/chapterize/`)
+
+| File | Does |
+|---|---|
+| `split.py` | the section-boundary transform; refuses to run twice; asserts `data-i18n` count, section balance, 48 unique routes, no control bytes |
+| `add_de.py` | appends the chrome German to `IBMZ_DE`; idempotent. `json.dumps(..., ensure_ascii=False)` reproduces the dictionary line byte-for-byte — **never `sort_keys`** |
+| `add_learn_lists.py` | the 14 "What you'll learn" blocks, EN + DE, with a bullet-count assertion |
+| `fix_stale_copy.py` | the three strings the restructure falsified |
+| `run_routecheck.sh` + `route_check.js` | 36-check functional harness: routing, crumbs, rail, pager, legacy anchors, quiz keys, language switch, filter |
+
+### 18.10 Verification
+
+- `node --check` on all inline scripts: **26 / 0 errors**; 0 control bytes.
+- `tools/chapterize/run_routecheck.sh`: **36 / 36**.
+- `tools/i18n/run_verify.sh`: `zref` 44, `zdef` 44, `zpop` 1, `mismatched: []`,
+  and `#content` textContent restores **byte-exact** across `en→de→en→de→en`.
+
+> That byte-exact restore is the most valuable single check in the repo — it
+> caught a duplicate `.chapter-meta` accumulating on the home page (the hero's
+> `<h1>` sits inside `.hero-copy`, so a `':scope >'` cleanup missed it) that
+> nothing else would have noticed. Run it after any chrome change.
+
+### 18.11 Still open
+
+- The home page is still the old hero. It was going to be rebuilt as three
+  learning-path cards (one per part) with chapter counts and a "Start here" CTA.
+- The rail lists `h3` + `h4` when a page has fewer than two `h3`s; it does not
+  nest them.
+- The nav filter matches leaf titles and chapter names, not body text.
+
+### 18.12 Follow-up (2026-08-04) — nav animation + hero repair
+
+**The left nav now animates.** Expanding or collapsing a chapter uses the same
+`window.zSlide` height+opacity accordion as the "Go deeper" blocks, via a
+`setOpen(li, open, animate)` helper in the router:
+
+- Opening sets `data-open="true"` first (the CSS hides the list on `"false"`, so
+  it must be displayed before there is anything to animate), then slides.
+- Closing slides first and only sets `data-open="false"` in the completion
+  callback — the reverse order would hide the list instantly and animate nothing.
+- `window.zSlide` is defined in a **later** script block, so it is resolved at
+  click time, never captured at router parse time.
+- Two cases deliberately do *not* animate: the very first paint (`firstPaint`
+  flag — an accordion unfolding during load reads as a glitch), and the nav
+  filter's bulk expand (one keystroke would otherwise fire ~14 slides at once).
+- `clearSlide()` wipes any inline height/opacity a cancelled slide left behind.
+
+**The hero was broken by this session's own CSS, and is fixed.**
+`html.routed #content > section.is-active` set `display:block`, which
+out-specified `#hero{display:grid}` and silently collapsed the hero into one
+column — pushing the photo under the intro and the live ticker below the fold,
+with a wide empty gutter on the right. Two fixes:
+
+1. The hide rule is now `section[data-route]:not(.is-active){display:none}` and
+   the active-leaf rule **never sets `display`**, so a section keeps whatever
+   layout its own rules give it. *Do not reintroduce `display` there.*
+2. The hero split is now **flex-wrap, not a viewport media query**. The old
+   `@media (min-width:1180px)` no longer described anything useful: the content
+   column is flanked by a 270px nav and a 260px rail, so at a 1180px window the
+   column is only ~650px and the h1 got 330px. `#hero > .hero-copy{flex:1 1 400px}`
+   measures the real space instead, and the photo drops below the copy exactly
+   when the copy can no longer hold 400px.
+
+Also: `figure.shot.hero-shot img` went `4/5` → `5/7`. Because `object-fit` is
+`cover`, a narrower box crops more of the source render's empty margins, so the
+machine appears larger *without* being upscaled, and the figure is ~50px shorter,
+which lifts the ticker further up the first screen. The `<h1>` measure went
+`16ch` → `19ch`. The landing page no longer gets a meta line ("1 min read" on a
+home page is noise) — that is a `rec.route === ROUTES[0]` early return in
+`buildMeta`.
+
+`run_routecheck.sh` grew to **53 checks**, including the animation
+(`kids._slide.playState === 'running'` on both directions, `overflow:hidden`
+during, styles cleaned up after), that the photo sits beside the intro rather
+than under it, and that `#tick` is above the fold.
+
+### 18.13 Follow-up (2026-08-05) — nav hover, rail scroll-spy, reading measure
+
+**Nav rows.** Two faults, both visible as one ugly artefact:
+
+1. Only the `<a>` carried the hover background, so the 22px chevron sat *outside*
+   the pill and the row looked broken. The hover surface is now `.nt-row`; the
+   chevron and link paint no background of their own.
+2. **A specificity trap.** `.navtree ol{padding:0}` is (0,0,1,1) and
+   `.nt-kids{padding-left:22px}` is (0,0,1,0), so the sub-list was **never
+   indented, at any source order** — a selected child's pill started further LEFT
+   than its parent's row, which read as inverted hierarchy. The selector is now
+   `.navtree ol.nt-kids`. If you add nav levels, out-specify `.navtree ol`.
+
+**Rail scroll-spy.** Clicking an "In this article" entry scrolled the text but
+never lit the entry. Three causes, all fixed:
+
+- `h2`/`h3`/`h4` had **no `scroll-margin-top`** (only `section` did), so
+  `scrollIntoView` parked the heading at y=0 — under the sticky header *and*
+  above the observer's band. They now carry `calc(var(--hdr) + 24px)`.
+- The band was a fixed `-20% 0px -70%`; the top edge sat *below* where a clicked
+  heading lands. It is now computed from the measured `--hdr`.
+- A click now marks its entry immediately rather than waiting for the observer —
+  the last heading on a page may never enter the band at all, because there is
+  nothing below it left to scroll.
+
+**Reading measure.** The complaint was "the text is small because the rail takes
+space". The rail does not affect type size — prose is capped by `--measure` — but
+the *ratio* was wrong: a 1600px shell around a ~660px text column left the text
+looking lost, especially past 1900px. Changed:
+
+| | was | now |
+|---|---|---|
+| `--shell-max` | 1600px | **1400px** — sized to hug its contents, not the window |
+| `--rail-w` | 260px | 240px |
+| `body font-size` | 17px | **18px** |
+| `main` padding | `clamp(16px,4vw,64px)` | `clamp(16px,3vw,44px)` |
+| `--measure` | 70ch | **66ch** |
+
+> The `--measure` change is the non-obvious one. `ch` scales with font-size, and
+> **IBM Plex is not installed on most machines**, so `ch` resolves against the
+> system fallback (~0.6em on macOS) — 70ch at 18px measured **756px**, well past a
+> comfortable line. 66ch holds the physical measure near where it was (713px)
+> while putting *fewer* characters on each line. If you change the base size
+> again, re-measure; do not assume `ch` is 0.5em.
+
+The rail was kept. It is the strongest in-page orientation signal, it already
+auto-hides below two headings, and the space it costs was not what made the text
+feel small. `run_routecheck.sh` is now **64 checks**, including the parent/child
+indent ordering, the chevron being inside the hover surface, click-to-current on
+the rail, that a clicked heading clears the header, and that the prose measure
+stays between 640 and 740px.
+
+### 18.14 Follow-up (2026-08-05) — nav rhythm, sidebar position, duplicate title
+
+**Nav vertical rhythm.** `.navtree li{margin:0}` left a chapter row flush against
+its first child, so the two pills read as one broken block. Added
+`.navtree li + li{margin-top:2px}` and `margin:5px 0 9px` on `ol.nt-kids`.
+Asserted in the harness by measuring the actual gap between the parent row's
+bottom and the first leaf's top, rather than by trusting the declaration.
+
+**The sidebar is flush left again.** Capping `.wrap` at `--shell-max` and
+centring it left the sidebar floating mid-window with a wide empty band to its
+left. The fix is to **cap the reading column, not the shell**:
+
+```css
+html.routed .wrap{grid-template-columns:var(--sidebar-w) minmax(0,1fr) var(--rail-w)}
+html.routed main{max-width:var(--content-max);margin-inline:auto}   /* 1000px */
+```
+
+`--shell-max` is gone; `--content-max` replaces it. Rails now sit on the viewport
+edges and only the content is centred — which also lands the text at the optical
+centre of the window, because the two rails are near-equal widths (240/270).
+The harness asserts `#toc` left ≈ 0 and `#rail` right ≈ 0.
+
+**Chapter 2 no longer repeats its own name.** `section#language` had
+`data-sec="Speak the language"` *and* `<h2>Speak the language</h2>`, so the nav
+showed the same string as chapter and as its first page. The chapter name is
+unchanged (it is what the nav, TOC and breadcrumb show); the **page title**
+became:
+
+| | English | German |
+|---|---|---|
+| `language-003` | *Same ideas, different words* | *Gleiche Konzepte, andere Begriffe* |
+
+Chosen to match the declarative rhythm of the other page titles ("One machine,
+pretending to be many", "Four operating systems, four jobs") and to state the
+chapter's actual thesis, which its own lede already makes. It was the **only**
+such collision — all 13 other chapters already had distinct page titles — and the
+harness now fails if any chapter ever shares a label with one of its own pages.
+
+`run_routecheck.sh` is now **69 checks**.
