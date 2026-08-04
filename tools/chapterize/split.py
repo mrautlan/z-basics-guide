@@ -55,10 +55,10 @@ EXISTING = [
 # The 31 new leaves. (line, kind, new id, route, chapter, part)
 #   kind 'h3'   -> boundary goes before this <h3>, which is promoted to <h2>
 #   kind 'quiz' -> boundary goes before this <div class="quiz">, and the new
-#                  section gets a plain <h2>Knowledge check</h2>. Plain text, not
-#                  a data-i18n key: 13 identical keys would be silly, and the
-#                  i18n engine's sweep()/MutationObserver translates it from a
-#                  single IBMZ_DE.js entry instead.
+#                  section gets a plain <h2>Quiz</h2>. Plain text and no
+#                  data-i18n key: 13 identical keys would be silly, and "Quiz"
+#                  is the same word in German, so no dictionary entry is needed
+#                  at all (lookup() returning the input unchanged is a no-op).
 CUTS = [
     ( 933, 'h3',   'orientation-history',   'orientation/history',   'orientation',    '1'),
     ( 959, 'quiz', 'orientation-check',     'orientation/check',     'orientation',    '1'),
@@ -138,7 +138,7 @@ def main():
         else:
             if '<div class="quiz"' not in anchor:
                 fail('line %d: expected the quiz mount, got %r' % (line, anchor[:80]))
-            head = '  <h2>Knowledge check</h2>\n'
+            head = '  <h2>Quiz</h2>\n'
 
         lines[blank_i] = (
             '</section>\n'
@@ -201,7 +201,7 @@ def main():
         '</section>\n\n<section id="', '<section id="')     # collapse inserted boundaries
     norm_after  = re.sub(r'<section id="[a-z0-9-]+" data-route="[^"]*" '
                          r'data-chapter="[^"]*" data-part="[^"]*">\n?', '', norm_after)
-    norm_after  = norm_after.replace('  <h2>Knowledge check</h2>\n', '')
+    norm_after  = norm_after.replace('  <h2>Quiz</h2>\n', '')
 
     print('%-32s %8s %8s' % ('metric', 'before', 'after'))
     for k in before:

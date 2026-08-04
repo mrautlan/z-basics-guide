@@ -38,7 +38,8 @@ UI = {
 # in the document ('Home' occurs only in `e.key === "Home"` comparisons, and the
 # static "Reference" carries data-i18n="toc-019" so applyUnits owns it).
 JS = {
-    'Knowledge check':    'Wissensüberprüfung',
+    # "Quiz" is deliberately absent: it is the same word in German, and an
+    # identity mapping would just make doText do nothing.
     'Home':               'Start',
     'Reference':          'Referenz',
     'Previous':           'Zurück',

@@ -1091,3 +1091,26 @@ such collision — all 13 other chapters already had distinct page titles — an
 harness now fails if any chapter ever shares a label with one of its own pages.
 
 `run_routecheck.sh` is now **69 checks**.
+
+### 18.15 Follow-up (2026-08-05) — "Knowledge check" renamed to "Quiz"
+
+User's call, and it also restores consistency: the page's original copy already
+said *"each section ends with a short quiz"*, so "Knowledge check" had been the
+odd word out since §18 introduced it.
+
+Renamed in **13 page titles** plus the two prose strings that referred to it
+(`hero-010`, `toc-022`) in both languages.
+
+The nice part: **"Quiz" is the same word in German** (*das Quiz*), so the
+`IBMZ_DE.js` entry was **deleted rather than changed**. `lookup()` returning the
+input unchanged makes `doText` skip the node, so an identity mapping would be
+dead weight. Two German strings needed gender agreement fixing along the way,
+because *Wissensüberprüfung* is feminine and *Quiz* is neuter:
+
+- `hero-010` — *eine* Wissensüberprüfung → *ein* Quiz
+- `toc-022` — *die dazugehörige* Wissensüberprüfung → *das dazugehörige* Quiz,
+  and *hat daher keine* → *hat daher keins*
+
+`tools/chapterize/split.py` (which emits the title) and `add_de.py` (which no
+longer adds the entry) were both updated, so re-running them from pristine still
+reproduces the current file.

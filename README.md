@@ -34,7 +34,7 @@ How it works:
 
 ## What's inside
 
-The guide reads as a **documentation site**: 14 chapters split across 48 short pages, one page at a time, with a breadcrumb, a hierarchical contents tree, an "In this article" outline, and a next/previous pager. Each chapter opens with what you'll learn and ends with a knowledge check.
+The guide reads as a **documentation site**: 14 chapters split across 48 short pages, one page at a time, with a breadcrumb, a hierarchical contents tree, an "In this article" outline, and a next/previous pager. Each chapter opens with what you'll learn and ends with a quiz.
 
 It is still **one file**. Navigation is a small client-side hash router, so every page has its own URL (`ibm-z-basics.html#/hardware/processors`), browser back/forward work, and any link can be shared — while the file stays self-contained, offline and emailable. With JavaScript off it falls back to the original single scroll.
 
@@ -58,7 +58,7 @@ The chapters, each with a hands-on widget:
 | 14 | Where to go next | Ordered learning-path roadmap + resource cards |
 | — | Glossary | Filterable glossary (~185 terms) |
 
-Global features: breadcrumb navigation, a collapsible chapter tree with a title filter and a progress meter, an "In this article" outline per page, a next/previous pager, `/`-to-focus search that jumps straight to the right page, **English ⇄ German language switch**, light/dark theme toggle, per-chapter knowledge-check tracking, and print styling (printing still produces the whole guide as one document).
+Global features: breadcrumb navigation, a collapsible chapter tree with a title filter and a progress meter, an "In this article" outline per page, a next/previous pager, `/`-to-focus search that jumps straight to the right page, **English ⇄ German language switch**, light/dark theme toggle, per-chapter quiz tracking, and print styling (printing still produces the whole guide as one document).
 
 ## Languages
 
