@@ -24,6 +24,7 @@
  "No generations yet — the group exists, but nothing has run. Press": "Noch keine Generationen – die Gruppe existiert, aber es wurden noch keine Läufe ausgeführt. Drücken",
  "Post to account balances": "Kontostände verbuchen",
  "Prefix — JES2, the job entry subsystem": "Präfix – JES2, das Job-Entry-Subsystem",
+ "No type letter — JES2 uses its own older convention": "Kein Typbuchstabe – JES2 verwendet seine eigene, ältere Konvention",
  "Prefix — RACF, the security manager": "Präfix – RACF, der Manager für Sicherheit",
  "Prefix — console and master scheduler services": "Vorwort – Konsolen- und Master-Scheduler-Dienste",
  "Prefix — job scheduling and initiator services": "Prefix – Zeitplan für Jobs und Initiator-Dienste",
