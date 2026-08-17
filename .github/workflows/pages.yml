@@ -1,0 +1,75 @@
+# Deploy the guide to GitHub Pages.
+#
+# ── Which of the two routes do you want? ──────────────────────────────────────
+# You need exactly ONE. Both are fine; they differ in what gets published.
+#
+#   A. Deploy from a branch  (Settings → Pages → Source: "Deploy from a branch",
+#      branch: main, folder: / (root)).  Nothing else to do — index.html and
+#      .nojekyll are already in place. Works on github.com AND on GitHub
+#      Enterprise. Downside: the whole repo is served, so tools/ ends up on the
+#      web too (harmless — nothing links to it, and it holds no secrets).
+#      If you pick this, you can delete THIS file.
+#
+#   B. This workflow  (Settings → Pages → Source: "GitHub Actions").
+#      Publishes only the four files that make up the site, runs the
+#      self-containment check first, and refuses to deploy if it fails.
+#      Needs Actions-based Pages, which github.com has and older GitHub
+#      Enterprise Server versions may not.
+# ──────────────────────────────────────────────────────────────────────────────
+name: Deploy to Pages
+
+on:
+  push:
+    branches: [main]
+    # Tooling changes cannot affect the published site, so don't redeploy for them.
+    paths:
+      - 'index.html'
+      - 'ibm-z-basics.html'
+      - '404.html'
+      - '.nojekyll'
+      - '.github/workflows/pages.yml'
+      - 'tools/checks/verify_site.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a newer push supersede an in-flight deploy, but never cancel one halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify before publishing
+        run: python3 tools/checks/verify_site.py
+
+      - name: Stage the site
+        # Only these four files. Keeping the payload to what a reader needs is
+        # also what keeps "the guide is one file" honest.
+        run: |
+          mkdir -p _site
+          cp index.html ibm-z-basics.html 404.html _site/
+          cp .nojekyll _site/
+          echo "staged:"; ls -la _site
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

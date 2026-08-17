@@ -4,7 +4,7 @@
 **Status:** ✅ Complete and validated. Single HTML file, now **bilingual (EN/DE)** — see §13. Session 2 added embedded z17 photos, an **AI on Z** section, and one opt-in external embed (IBM's z17 360° tour).
 **Deliverable (current working copy):** `/Users/maximilianrautland/Downloads/new_to_z_html/ibm-z-basics.html` (~1.32 MB).
 **Original plan file:** `/Users/maximilianrautland/.claude/plans/task-build-a-curried-dongarra.md`
-**Date built:** 2026-07-28. **Last updated:** 2026-08-14 (Session 6 — review pass: theme switch, correctness, a11y, mobile — see §19).
+**Date built:** 2026-07-28. **Last updated:** 2026-08-17 (Session 6b — GitHub Pages deployment — see §20; review pass in §19).
 
 > ⚠️ **The page is now bilingual — read [§13](#13-session-5-2026-07-31--the-guide-is-now-bilingual-english--german) before you touch any reader-visible text.** Adding English prose without its German key silently ships an untranslated string.
 >
@@ -1275,3 +1275,90 @@ dictionaries (`de_ui_*.json`, `de_js_quiz1.json`, `de_rx_extra.json`) were updat
 in step with every string changed this session, so the translation record is
 accurate even though the generator is historical. `de_ui.json` / `de_js.json` /
 `de_rx.json` are gitignored merges — do not hand-edit them.
+
+---
+
+## 20. Session 6b (2026-08-17) — GitHub Pages deployment
+
+### 20.1 It was already deployable; here is the proof and what was missing
+
+Verified by serving the repo over HTTP at a **project-site subpath**
+(`/<owner>/<repo>/`, which is what both github.com and github.ibm.com give you)
+and driving it in headless Chrome:
+
+- the bare repo URL redirects into the guide, **keeping `?query` and `#hash`** —
+  `…/?src=teams#/cost/pricing` lands on the R4HA page;
+- all 48 routes resolve, **zero external network requests**, zero failed loads,
+  zero page errors;
+- `localStorage` (theme, language, quiz progress) works over `http://` as it does
+  over `file://`;
+- **nothing is root-relative**, which is the usual thing that breaks a project
+  site — a `/img/x.png` works at `owner.github.io` and 404s at
+  `owner.github.io/repo/`. Confirmed absent, and now enforced (§20.3).
+
+Hash routing is what makes this painless: every chapter is a fragment of one real
+file, so there is nothing for Pages to 404 on and **no SPA rewrite rules are
+needed**. Do not "improve" this into path-based routing — on Pages it would need a
+404 fallback per route and would break the emailable single-file property.
+
+### 20.2 `404.html` (new)
+
+Pages serves this for any missing path under the site. Since the guide is one file,
+a 404 means a mistyped or **stale filename**, not a missing chapter — so it:
+
+- echoes the path the reader actually asked for, rather than GitHub's generic page;
+- **carries any `#hash` across**, so an old link like `…/guide.html#/hardware/sysplex`
+  still gets to Parallel Sysplex;
+- **does not auto-redirect.** Deliberate: silently bouncing a 404 hides broken links
+  from whoever shared them. One obvious button instead.
+
+Links are written `./ibm-z-basics.html` so it works at a subpath and at a root.
+
+### 20.3 `tools/checks/verify_site.py` (new) — the guard that was missing
+
+The single-file constraint fails *quietly*: a `<script src>` or a web font added
+"just for now" still works on the author's machine and only breaks the emailed
+copy and the offline read. This asserts, with no network access:
+
+- no external stylesheet / script / font / image / `@import` / CSS `url()`;
+- the ibm.com 360° tour still has its click-to-launch button (it must never load on
+  arrival);
+- no root-relative or `file://` URLs;
+- every local link resolves to a file that is actually here;
+- every **statically authored** in-page anchor resolves to a real id or route
+  (fragments built by JS are skipped — the file contains `href="#/'+route+'"` in
+  source form, which is not a link yet);
+- `index.html` still has both redirects (JS **and** `<meta refresh>` for no-JS) and
+  still preserves `location.search` + `location.hash`;
+- balanced `<style>`/`<script>`, no NUL bytes, and the file is nowhere near the
+  100 MB Pages per-file limit.
+
+Run it before publishing: `python3 tools/checks/verify_site.py`. Verified it catches
+a planted CDN `<script>`, a planted dead anchor, and a planted root-relative image.
+
+### 20.4 Two deploy routes, and why both exist
+
+`.github/workflows/pages.yml` deploys via Actions and publishes **only** the four
+site files. `.github/workflows/verify.yml` runs the check on every push/PR and
+works on any host.
+
+The reason both routes are documented rather than one: this repo's remote is
+**github.ibm.com** (GitHub Enterprise), and Actions-based Pages is not available on
+every GHE Server version. "Deploy from a branch" is universal and needs no files
+beyond `index.html` + `.nojekyll`, which were already there. Branch deploy also
+serves `tools/` (1.8 MB) — checked for credentials, and there are none: `dl.py`
+reads `DEEPL_KEY` from the environment. If that still bothers you, use the workflow.
+
+### 20.5 Housekeeping
+
+- `tools/i18n/prev2/` (29 files) and `tools/i18n/__pycache__/` were **tracked**.
+  `.gitignore` already excluded `prev/`, so `prev2/` was an oversight. Both are now
+  ignored and untracked (`git rm --cached`; the files are still on disk).
+- `og:`/`twitter:` title, description and type added to both pages so a link pasted
+  into Slack/Teams/Confluence unfurls with a name and summary. `og:url` and
+  `og:image` are **deliberately absent** — both need an absolute URL that is unknown
+  until the Pages address exists. The README says what to add.
+- `theme-color` added for both schemes, so mobile browser chrome matches the page.
+- The link job flags two **false positives** every run — `interskill.com` (403 to a
+  scripted HEAD) and the IBM Community group URL (302 to its own `/home`). Both are
+  fine in a browser; the job is `continue-on-error` for exactly this reason.

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Not found — IBM Z Basics</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0b0e14" media="(prefers-color-scheme:dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000000'/%3E%3Cpath d='M9 9H23L9 23H23' fill='none' stroke='%23ffffff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!-- GitHub Pages serves this for any path that does not exist under the site.
+     The guide is a single file with hash routes, so a 404 here means a mistyped or
+     stale *filename* rather than a mistyped chapter. Two things worth doing:
+       1. keep any #hash, so /repo/old-name.html#/hardware still lands on Hardware;
+       2. say where you ended up, instead of GitHub's generic page.
+     No auto-redirect: silently bouncing a 404 hides broken links from whoever
+     shared them. The reader gets one obvious button instead. -->
+<style>
+  :root{
+    --paper:#ffffff; --surface:#f4f6fb; --line:#d8deea;
+    --ink:#151922; --muted:#616a7d; --blue:#0f62fe; --blue-strong:#0043ce;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#0b0e14; --surface:#121824; --line:#273041;
+      --ink:#e8ecf4; --muted:#8b95a7; --blue:#78a9ff; --blue-strong:#a6c8ff;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;
+    font-family:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    font-size:17px;line-height:1.6;background:var(--paper);color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .box{width:100%;max-width:44rem}
+  .mark{
+    display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;
+    background:var(--ink);color:var(--paper);font-family:var(--mono);font-weight:700;font-size:1.05rem
+  }
+  .kicker{
+    font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--blue);margin:22px 0 6px
+  }
+  h1{font-size:clamp(1.7rem,1.2rem + 2vw,2.4rem);line-height:1.15;letter-spacing:-.01em;margin:0 0 .5em}
+  p{margin:.7em 0;max-width:60ch}
+  .muted{color:var(--muted)}
+  code{
+    font-family:var(--mono);font-size:.86em;background:var(--surface);
+    border:1px solid var(--line);border-radius:6px;padding:1px 6px
+  }
+  /* Only the echoed URL may break mid-token — it can be arbitrarily long. Applying
+     this to every <code> split "#/hardware" across two lines. */
+  code#path{overflow-wrap:anywhere}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 6px}
+  a.btn{
+    font-weight:600;text-decoration:none;padding:10px 18px;border-radius:9px;
+    border:1px solid var(--blue);background:var(--blue);color:#fff
+  }
+  a.btn:hover{background:var(--blue-strong);border-color:var(--blue-strong)}
+  a.btn.ghost{background:transparent;color:var(--blue)}
+  a.btn.ghost:hover{background:var(--surface)}
+  a.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  hr{border:none;border-top:1px solid var(--line);margin:28px 0 0}
+  .note{font-size:.86rem;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+  <main class="box">
+    <span class="mark" aria-hidden="true">Z</span>
+    <div class="kicker">Error 404</div>
+    <h1>That page isn&rsquo;t here.</h1>
+    <p>The guide is one file, so this is almost always a mistyped or out-of-date
+       address rather than a missing chapter.</p>
+    <p class="muted" id="what" hidden>You asked for <code id="path"></code>.</p>
+    <div class="actions">
+      <a class="btn" href="./ibm-z-basics.html" id="go">Open IBM&nbsp;Z Basics</a>
+      <a class="btn ghost" href="./ibm-z-basics.html#/glossary">Jump to the glossary</a>
+    </div>
+    <hr>
+    <p class="note" id="kept" hidden></p>
+    <p class="note">Every chapter lives at
+       <code>ibm-z-basics.html#/&lt;chapter&gt;</code> &mdash; for example
+       <code>#/hardware</code>, <code>#/zos/jcl</code> or <code>#/glossary</code>.</p>
+  </main>
+<script>
+(function () {
+  /* Relative to this file, so it works at a project-site subpath
+     (/<owner>/<repo>/) exactly as it does at a user-site root. */
+  var here = location.pathname, hash = location.hash || '';
+  try {
+    var p = document.getElementById('path');
+    if (p) { p.textContent = here + location.search + hash;
+             document.getElementById('what').hidden = false; }
+  } catch (e) {}
+  if (hash) {
+    /* Carry the chapter across: a stale link to an old filename still knows
+       which chapter it wanted. */
+    var go = document.getElementById('go');
+    go.href = './ibm-z-basics.html' + hash;
+    go.textContent = 'Continue to that chapter';
+    var kept = document.getElementById('kept');
+    kept.textContent = 'Keeping ' + hash + ' from the address you followed.';
+    kept.hidden = false;
+  }
+})();
+</script>
+</body>
+</html>

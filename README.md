@@ -14,23 +14,90 @@ Open [`ibm-z-basics.html`](ibm-z-basics.html) in any modern web browser. That's 
 
 ## Put it online (GitHub Pages)
 
-The repo is ready to publish as a static GitHub Page — **no GitHub Actions, deployed straight from a branch**. There's no build step; the branch content *is* the site.
+There is no build step — the branch content *is* the site. Pick **one** of the two
+routes below; you do not need both.
 
-1. Commit these files and push to the `main` branch.
-2. In the repo on GitHub, go to **Settings → Pages**.
+### A. Deploy from a branch — simplest, works everywhere
+
+1. Commit and push to `main`.
+2. In the repo, go to **Settings → Pages**.
 3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-4. Choose **Branch: `main`** and **Folder: `/ (root)`**, then **Save**.
-5. Wait ~1 minute, then open the URL GitHub shows on that same **Settings → Pages** screen (that URL is authoritative). Typical patterns:
+4. Choose **Branch: `main`**, **Folder: `/ (root)`**, then **Save**.
+5. Wait ~1 minute and open the URL shown on that same screen (that URL is
+   authoritative). Typical patterns:
    - public **github.com**: `https://<user>.github.io/<repo>/`
-   - this repo's host, IBM's internal **github.ibm.com** (GitHub Enterprise): `https://pages.github.ibm.com/<user>/<repo>/` — e.g. `https://pages.github.ibm.com/Maximilian-Rautland/new-to-z-guide/`
+   - this repo's host, IBM's internal **github.ibm.com** (GitHub Enterprise):
+     `https://pages.github.ibm.com/<user>/<repo>/` — e.g.
+     `https://pages.github.ibm.com/Maximilian-Rautland/new-to-z-guide/`
 
-> Note: on GitHub Enterprise (github.ibm.com), Pages must be enabled for the instance/org by an admin. If you don't see a **Pages** entry under Settings, ask your GitHub Enterprise admin whether Pages is available. The steps and files above are otherwise identical to public GitHub.
+This publishes the whole repo, so `tools/` is served too. Harmless — nothing links
+to it and it holds no secrets — but if that bothers you, use route B.
+If you take this route you can delete `.github/workflows/pages.yml`.
 
-How it works:
-- [`index.html`](index.html) at the root redirects to [`ibm-z-basics.html`](ibm-z-basics.html) (preserving any `#section` link), so the Pages URL opens the guide. The guide keeps its own name so it stays a single, emailable file.
+### B. Deploy with the included workflow — publishes only the site files
+
+Set **Settings → Pages → Source** to **GitHub Actions**. Then
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs on every push to
+`main` that touches the site, checks the file, and publishes just
+`index.html`, `ibm-z-basics.html`, `404.html` and `.nojekyll`.
+
+Needs Actions-based Pages, which github.com has and **older GitHub Enterprise
+Server versions may not** — if the "GitHub Actions" option is missing under
+Settings → Pages, use route A.
+
+> On GitHub Enterprise (github.ibm.com), Pages must be enabled for the
+> instance/org by an admin. If there is no **Pages** entry under Settings at all,
+> ask your GitHub Enterprise admin. Everything else is identical to public GitHub.
+
+### How it works
+
+- [`index.html`](index.html) at the root redirects to
+  [`ibm-z-basics.html`](ibm-z-basics.html), **preserving `?query` and `#hash`**, so
+  the bare Pages URL opens the guide and a shared deep link such as
+  `…/?utm=mail#/security/encryption` still lands on the right chapter. The guide
+  keeps its own filename so it stays a single, emailable file.
+- [`404.html`](404.html) catches mistyped or stale addresses. It does **not**
+  auto-redirect (that would hide broken links from whoever shared them) — it says
+  where you ended up and offers one button into the guide, carrying any `#chapter`
+  across.
 - [`.nojekyll`](.nojekyll) tells Pages to serve the files as-is (skip the Jekyll build).
-- The source decks in `New to Z/` are git-ignored, so **they are never published** — only the guide and docs ship.
-- The guide is fully self-contained (images are inline data URIs; the only outbound call is the optional, click-to-load IBM z17 360° tour), so it works the same online as it does offline.
+- Navigation is a **hash** router, so every chapter is a fragment of one real file.
+  There is nothing for Pages to 404 on, and no SPA rewrite rules are needed.
+- **Nothing is root-relative**, so the site works identically at a user-site root
+  and at a project-site subpath (`/<owner>/<repo>/`).
+- The source decks in `New to Z/` are git-ignored, so **they are never published**.
+- The guide is fully self-contained (images are inline data URIs; the only outbound
+  call is the optional, click-to-load IBM z17 360° tour), so it behaves online
+  exactly as it does offline.
+
+### Before you publish
+
+```bash
+python3 tools/checks/verify_site.py
+```
+
+Asserts the things that break silently: no external stylesheet/script/font/image,
+no `@import`, no root-relative URLs, no dead in-page anchors, no local link to a
+missing file, and that the redirect still keeps `?query` and `#hash`. It runs on
+every push and pull request via
+[`.github/workflows/verify.yml`](.github/workflows/verify.yml) — worth keeping even
+on route A, since it also reports outbound links that IBM has moved.
+
+### Optional: richer link previews
+
+The pages already carry `og:`/`twitter:` title, description and type, so a link
+pasted into Slack, Teams or Confluence unfurls with a proper name and summary. Two
+tags are deliberately missing because both require an **absolute** URL that is only
+known once you have the Pages address — add them to the `<head>` of both
+`index.html` and `ibm-z-basics.html` if you want a preview image:
+
+```html
+<meta property="og:url" content="https://pages.github.ibm.com/<user>/<repo>/">
+<meta property="og:image" content="https://pages.github.ibm.com/<user>/<repo>/preview.png">
+```
+
+(and commit `preview.png` — around 1200×630 — next to them, plus
+`<meta name="twitter:card" content="summary_large_image">`).
 
 ## What's inside
 
@@ -95,9 +162,14 @@ Content is grounded in current IBM Z facts (IBM z17 / Telum II generation) and v
 ```
 .
 ├── ibm-z-basics.html          # The guide (open this)
-├── index.html                 # GitHub Pages entry point — redirects to the guide
+├── index.html                 # GitHub Pages entry point — redirects to the guide, keeping ?query and #hash
+├── 404.html                   # Friendly not-found page; carries any #chapter into the guide
 ├── .nojekyll                  # Serve as-is on Pages (skip the Jekyll build)
 ├── ibm-z-basics-HANDOVER.md   # Detailed build/handover notes: architecture, conventions, how to edit safely
+├── .github/workflows/
+│   ├── verify.yml             # Runs the site check on every push/PR (any host)
+│   └── pages.yml              # Optional Actions-based Pages deploy (route B above)
+├── tools/checks/              # verify_site.py — the pre-publish self-containment check
 ├── tools/i18n/                # German translation source + the coverage/verification harness
 ├── tools/chapterize/          # The chapter-split transform + the routing test harness
 ├── New to Z/                  # Source decks / reference PDFs (git-ignored — not published)
@@ -115,7 +187,7 @@ Because everything lives in a single file, edit [`ibm-z-basics.html`](ibm-z-basi
 After any change, run both harnesses:
 
 ```bash
-./tools/chapterize/run_routecheck.sh   # 36 routing/navigation checks
+./tools/chapterize/run_routecheck.sh   # 69 routing/navigation checks
 ./tools/i18n/run_verify.sh             # language round trip; textContent must restore byte-exact
 ```
 

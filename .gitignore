@@ -20,6 +20,9 @@ tools/i18n/de_parts.json
 tools/i18n/.roundtrip.json
 tools/i18n/.units_report.json
 tools/i18n/prev/
+tools/i18n/prev2/
+__pycache__/
+*.pyc
 tools/i18n/*.txt
 tools/i18n/*.png
 !tools/i18n/README.md

@@ -1,0 +1,60 @@
+# Guards the one constraint that is easy to break and never fails loudly: the
+# guide must stay a single self-contained file that works from file://, from an
+# email attachment, and from a Pages project URL. See tools/checks/verify_site.py.
+#
+# This runs on any host (github.com or GitHub Enterprise) and needs no Pages
+# setup at all — it is worth keeping even if you deploy from a branch.
+name: Verify site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the published files
+        run: python3 tools/checks/verify_site.py
+
+      - name: Check outbound links
+        # Informational only: a 404 on ibm.com means IBM moved a page, not that
+        # the build is broken — so this reports and never fails the job. Worth
+        # reading, though: the guide has been bitten by silent IBM URL moves.
+        #
+        # Two known false positives, both from sending HEAD without a browser
+        # session; they are fine when a reader clicks them:
+        #   interskill.com                        -> 403 (bot protection)
+        #   community.ibm.com/.../ibmz-and-linuxone -> 302 to its own /home
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import re, urllib.request, urllib.error, ssl
+          src = open('ibm-z-basics.html', encoding='utf-8').read()
+          urls = sorted({m.group(1) for m in re.finditer(r'href="(https?://[^"]+)"', src)})
+          ctx = ssl.create_default_context()
+          bad = []
+          for u in urls:
+              req = urllib.request.Request(u, method='HEAD', headers={
+                  'User-Agent': 'Mozilla/5.0 (compatible; ibm-z-basics link check)'})
+              try:
+                  with urllib.request.urlopen(req, timeout=25, context=ctx) as r:
+                      code, final = r.status, r.url
+              except urllib.error.HTTPError as e:
+                  code, final = e.code, u
+              except Exception as e:
+                  code, final = 'ERR', str(e)[:60]
+              moved = isinstance(code, int) and final.rstrip('/') != u.rstrip('/')
+              flag = '' if code == 200 and not moved else '  <-- check'
+              if flag:
+                  bad.append(u)
+              print(f'{code}  {u}{"  ->  " + final if moved else ""}{flag}')
+          print(f'\n{len(urls) - len(bad)}/{len(urls)} clean')
+          PY
