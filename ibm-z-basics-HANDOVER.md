@@ -4,7 +4,7 @@
 **Status:** ✅ Complete and validated. Single HTML file, now **bilingual (EN/DE)** — see §13. Session 2 added embedded z17 photos, an **AI on Z** section, and one opt-in external embed (IBM's z17 360° tour).
 **Deliverable (current working copy):** `/Users/maximilianrautland/Downloads/new_to_z_html/ibm-z-basics.html` (~1.32 MB).
 **Original plan file:** `/Users/maximilianrautland/.claude/plans/task-build-a-curried-dongarra.md`
-**Date built:** 2026-07-28. **Last updated:** 2026-08-17 (Session 6c — theme reveal rewritten in CSS, see §21; Pages deploy §20; review pass §19).
+**Date built:** 2026-07-28. **Last updated:** 2026-08-17 (Session 6c — theme switch simplified to a crossfade, see §21; Pages deploy §20; review pass §19).
 
 > ⚠️ **The page is now bilingual — read [§13](#13-session-5-2026-07-31--the-guide-is-now-bilingual-english--german) before you touch any reader-visible text.** Adding English prose without its German key silently ships an untranslated string.
 >
@@ -1365,85 +1365,84 @@ reads `DEEPL_KEY` from the environment. If that still bothers you, use the workf
 
 ---
 
-## 21. Session 6c (2026-08-17) — the theme reveal, properly this time
+## 21. Session 6c (2026-08-17) — the theme switch is a crossfade now, not a reveal
 
-Reported: the switch "lags and does not start in the top right corner, it starts
-fading from the top middle" — **in Chrome only; fine in Safari.** Not reproducible
-in headless Chrome even at 8× CPU throttling, so this was diagnosed by inspecting
-what the API was actually doing rather than by watching it fail.
+**Read this before reinstating anything clever here.** The expanding-circle reveal
+is gone. Two attempts at making the View Transitions API behave in Chrome both
+failed on the reporter's machine, and the user's call was: *"change the animation to
+a simple animation that just switches from dark to lightmode. nothing fancy."*
 
-### 21.1 Two concrete mechanisms, both engine-timing dependent
+### 21.1 What the reveal actually did wrong
 
-**(a) The UA animation on `::view-transition-group(root)` was never disabled.**
-§19 silenced `animation` on `-old(root)` and `-new(root)` but not on the group or
-the image-pair. Dumping `document.getAnimations()` mid-transition showed **two**
-animations running: our 450 ms clip *and* `-ua-view-transition-group-anim-root` at
-250 ms. Two animations of different durations over the same subtree is exactly the
-kind of thing engines disagree about — and a live UA cross-fade blurs the circle's
-crisp edge into a whole-page fade with no obvious origin, which is what "fading
-from the top middle" describes.
+Worth recording so nobody re-derives it. Neither symptom ("lags", "starts fading
+from the top middle, not top right") reproduced in headless Chrome, even at 8× CPU
+throttling — both were diagnosed by inspecting the API.
 
-**(b) The clip was attached by WAAPI inside `vt.ready.then()`** — i.e. a JS
-microtask *after* the pseudo-element tree already existed. In that window
-`::view-transition-new(root)` had `animation:none` and no `clip-path`, so it was
-**fully opaque over the old snapshot**. Any frame painted in that window shows the
-new theme instantly across the whole viewport, and the reveal then starts from
-wherever the clock has got to. Worse, a transition that starts with *no*
-animations at all can be considered finished immediately, dropping the reveal
-entirely. Safari evidently closes that window faster than Chrome does.
+- **A second animation was running the whole time.** §19 silenced `animation` on
+  `::view-transition-old(root)` and `-new(root)` but not on the group or the
+  image-pair. `document.getAnimations()` mid-transition showed *two*: our clip and
+  `-ua-view-transition-group-anim-root` at 250 ms. A live UA cross-fade blurs the
+  circle's edge into a soft whole-page fade with no obvious origin.
+- **The clip was attached a JS round trip late.** It was created inside
+  `vt.ready.then()`, i.e. a microtask *after* the pseudo-element tree existed. In
+  that window `::view-transition-new(root)` had `animation:none` and no
+  `clip-path`, so it sat fully opaque over the old snapshot: any frame painted then
+  shows the new theme instantly across the whole viewport.
+- Fixing both (CSS `@keyframes` driven by `--vt-x`/`--vt-y`, all UA animations
+  silenced, radius `0 → 150%`) produced a *verifiably* correct animation — frozen
+  frames showed a crisp circle centred on the button at 10% and growing outward at
+  30% — and the reporter still saw it start from the top middle. At that point the
+  effect was not worth more of anyone's time.
 
-### 21.2 The fix: the reveal is now pure CSS
+The lesson: a root view transition on a 1.4 MB document is a whole-document
+snapshot plus a full style invalidation, and how that lands is engine- and
+machine-specific in ways that are not worth fighting for a colour change.
 
-`@keyframes ibmz-theme-reveal` on `html.theme-switching::view-transition-new(root)`,
-with the origin passed in as `--vt-x` / `--vt-y`. Custom properties inherit from
-`:root` into the view-transition pseudo-elements — verified, along with the fact
-that the pseudo box is viewport-sized (1440×900 at a 1440×900 viewport) and that
-only one animation now runs.
+### 21.2 What is there now
 
-Why this is structurally better: a CSS animation is created **by the style system
-in the same frame as the pseudo-elements**. There is no window in which the
-transition is live but un-animated, and no dependency on when a promise resolves.
-The JS now only sets two custom properties and a class before calling
-`startViewTransition`.
+```css
+:root{ --theme-fade:.22s }                       /* the one place the duration lives */
+html.theme-anim, html.theme-anim *, ::before, ::after{
+  transition: background-color/color/border-color var(--theme-fade) linear !important }
+```
 
-Also changed:
+and `toggleTheme()` is now: work out the next theme, add `.theme-anim` unless
+reduced motion is set, remove it on a timer, write the theme. That is all.
 
-- **`animation:none` on group, image-pair, old AND new**, so ours is the only one.
-- **Radius `0` → `150%`**, not a pixel value computed in JS. A percentage resolves
-  against the pseudo-element's own box, so the reveal completes even if a browser
-  version sizes that box to the document rather than the viewport — a too-small
-  pixel radius would leave the last of the old theme to vanish abruptly.
-- 450 ms → **380 ms**.
-- A defensive clamp: an off-screen button rect anchors the origin at the top-right
-  corner instead of emitting a value the browser would silently resolve to `center`
-  (which would genuinely start the circle in the middle).
+- **No snapshot, no promises, no latch.** The theme is written synchronously on the
+  click, so rapid clicking just works — the `switching`/`queued` machinery §19
+  needed to stop overlapping transitions is deleted, and with it the whole class of
+  bug where an async callback re-applied a stale value.
+- Only **three** properties transition. `fill` and `box-shadow` were in the old
+  fallback rule; they were the expensive ones and the least visible.
+- `--theme-fade` is read back by `fadeMs()` so the class always outlasts the
+  transition. Change the duration in the CSS only; do not add a second constant.
+- Reduced motion is handled twice on purpose: the handler does not add the class,
+  and the CSS zeroes the transition anyway.
 
-Verified by freezing the animation and screenshotting: at 10% the reveal is a small
-crisp circle centred on the button in the top-right corner; at 30% it has grown
-outward from there.
+### 21.3 Measured
 
-### 21.3 The lag: measured, and degraded honestly
+`theme applied in` = click → first painted frame with the new palette:
 
-Flipping `data-theme` invalidates style for the whole 1.4 MB document, and that
-runs **inside** the transition's update callback. Measured `startViewTransition()`
-→ `ready`: ~10 ms unthrottled, ~40 ms at 4×, ~66 ms at 8×. On a slower machine than
-this one it will exceed a frame budget, and no amount of care in the animation
-fixes that.
+| CPU throttle | theme applied | frames during fade | worst frame gap |
+|---|---|---|---|
+| 1× | 8.9 ms | 60 | 16.5 ms |
+| 4× | 10.4 ms | 25 | 48 ms |
+| 10× | 26 ms | 18 | 120 ms |
+| 20× | 72 ms | 3 | 293 ms |
 
-So `toggleTheme()` now times that phase, and if it exceeds **`VT_BUDGET` (200 ms)**
-it sets `cheapMode` for the rest of the session and uses the existing
-`.theme-anim` crossfade from then on. Verified at 20× throttling: the first switch
-trips it, and switches 2 and 3 use the crossfade, land on the right theme, and
-leave no errors. A fade that runs beats a reveal that stutters.
+The switch itself is immediate at every level; only the *smoothness* of the fade
+degrades, toward an instant switch. That is the right failure mode — a crossfade
+can look less smooth, but unlike the reveal it cannot look *wrong*.
 
-`IBMZ_THEME_INFO()` is exposed for the next "it looks wrong on my machine" report —
-it returns whether View Transitions are available, whether `cheapMode` has tripped,
-the budget, the reduced-motion state, and the origin last used.
+About 362 colour transitions run on a typical page, which is the honest cost of
+fading a whole document. Narrowing further would mean dropping `border-color`, and
+this design leans on hairline borders — they would snap while backgrounds faded,
+which looks worse than mild choppiness.
 
-### 21.4 If it still looks wrong
+### 21.4 Unaffected
 
-Ask for the output of `IBMZ_THEME_INFO()` from the console. `cheapMode:true` means
-that machine is being given the crossfade deliberately. If `cheapMode:false` and it
-still stutters, lower `VT_BUDGET`. If the origin is wrong, `origin` shows the exact
-values handed to CSS, which can be compared against
-`document.getElementById('themebtn').getBoundingClientRect()`.
+Everything else about the switch from §19 stands and was re-verified: OS-following
+while no explicit choice is stored (and stopping once there is one), `aria-pressed`
+plus a state-aware label, the icon showing the theme you would *get*, and the German
+label fed in through `IBMZ_THEME_LABELS`.
