@@ -156,15 +156,42 @@ h4{font-size:1.02rem;margin:1.5em 0 .3em;color:var(--ink-2)}
 /* card-heading spacing utilities — replace repeated inline margin styles on <h4> */
 .mt-tight{margin-top:.2em}
 .my-tight{margin:.25em 0}
-/* preferred theme switch: an expanding circle reveals the new palette (driven from the toggle handler via the View Transitions API).
-   Disable the default root cross-fade so only the clip-path circle shows. */
+/* ---------- theme switch: an expanding circle reveals the new palette ----------
+   Driven entirely from CSS. The toggle sets --vt-x / --vt-y to its own centre and
+   adds .theme-switching just before calling startViewTransition(); custom
+   properties inherit from :root into the view-transition pseudo-elements, so the
+   keyframes below pick them up.
+
+   This used to be a WAAPI animation attached inside vt.ready.then(). Chrome then
+   had two problems Safari did not: the animation was attached a JS round trip
+   AFTER the pseudo-element tree was created, and the UA's own animations were
+   still running on the group and image-pair. A CSS animation is created by the
+   style system in the same frame as the pseudo-elements, so there is no window in
+   which the transition is live but un-animated, and nothing else to fight. */
+@keyframes ibmz-theme-reveal{
+  from{clip-path:circle(0px at var(--vt-x,100%) var(--vt-y,0%))}
+  to  {clip-path:circle(150% at var(--vt-x,100%) var(--vt-y,0%))}
+}
+/* Silence every UA animation on the root transition. Leaving the group's size
+   animation in place kept a second, 250ms animation alive alongside our reveal;
+   leaving the old/new cross-fade in place blurred the circle's edge into a
+   whole-page fade with no obvious origin. */
+::view-transition-group(root),::view-transition-image-pair(root),
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 /* Stacking has to be explicit: the incoming snapshot is the one being clipped, so
    it must sit ON TOP of the outgoing one or the circle reveals nothing. */
 ::view-transition-old(root){z-index:1}
 ::view-transition-new(root){z-index:2}
+/* 150% rather than a radius measured in JS: a percentage resolves against the
+   pseudo-element's own box, so the reveal always completes even if a browser
+   sizes that box to the document rather than the viewport. A too-small pixel
+   radius would leave the last of the old theme to vanish abruptly at the end. */
+html.theme-switching::view-transition-new(root){
+  animation:ibmz-theme-reveal var(--vt-dur,380ms) cubic-bezier(.4,0,.2,1) both
+}
 @media (prefers-reduced-motion:reduce){
   /* Belt and braces -- the handler also skips the transition entirely. */
+  html.theme-switching::view-transition-new(root),
   ::view-transition-group(root),::view-transition-image-pair(root),
   ::view-transition-old(root),::view-transition-new(root){animation:none !important}
 }
@@ -3179,34 +3206,61 @@ if(osDark){
    dropped -- two quick clicks should still land you back where you started.
    `queued` flips per extra click, so N clicks always net N toggles. */
 var switching=false, queued=false, relT=0;
+/* Set once, if this machine turns out not to be able to run the reveal smoothly.
+   Flipping data-theme invalidates style for the whole 1.4 MB document, and that
+   happens INSIDE the transition's update callback -- on a slow machine the setup
+   blows the frame budget and the circle arrives late and janky. When that is
+   measurably the case, stop pretending and use the plain crossfade instead: a
+   fade that runs is better than a reveal that stutters. */
+var cheapMode=false;
+var VT_BUDGET=200;                /* ms from startViewTransition() to ready */
+
+function crossfade(next,animate){
+  if(animate){
+    root.classList.add('theme-anim');
+    clearTimeout(root._themeT);
+    root._themeT=setTimeout(function(){root.classList.remove('theme-anim');},450);
+  }
+  setTheme(next);
+}
+
 function toggleTheme(){
   if(switching){ queued=!queued; return; }
   var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
   var reduce=false; try{reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
 
   /* Preferred: a circle that expands from the toggle, revealing the new palette. */
-  if(!reduce && D.startViewTransition){
+  if(!reduce && !cheapMode && D.startViewTransition){
     var r=tbtn.getBoundingClientRect();
-    var x=r.left+r.width/2, y=r.top+r.height/2;
     var vw=W.innerWidth, vh=W.innerHeight;   /* not `W` -- that is `window` in this scope */
-    var end=Math.max(Math.hypot(x,y),Math.hypot(vw-x,y),Math.hypot(x,vh-y),Math.hypot(vw-x,vh-y));
+    var x=r.left+r.width/2, y=r.top+r.height/2;
+    /* Defensive: if the button is somehow off-screen (a stale rect during a
+       resize), anchor at the top-right corner rather than emit a nonsense origin
+       that the browser would silently resolve to `center`. */
+    if(!(x>=0&&x<=vw&&y>=0&&y<=vh)){ x=vw; y=0; }
     var vt, done=function(){
       if(!switching) return;
       clearTimeout(relT); switching=false;
+      root.classList.remove('theme-switching');
       if(queued){ queued=false; toggleTheme(); }
     };
+    /* The origin and the animation both live in CSS from here on -- see the
+       @keyframes near the top of the stylesheet. Setting them BEFORE starting the
+       transition is what lets the style system create the animation in the same
+       frame as the pseudo-elements, instead of a JS round trip later. */
+    root.style.setProperty('--vt-x',Math.round(x)+'px');
+    root.style.setProperty('--vt-y',Math.round(y)+'px');
+    root.classList.add('theme-switching');
     switching=true; queued=false;
+    var t0=(W.performance&&performance.now)?performance.now():0;
     /* The DOM change has to happen inside the callback -- that is what gives the
        API its "before" snapshot. Which means the only failure mode that could
        leave the theme unwritten is startViewTransition throwing outright. */
     try{ vt=D.startViewTransition(function(){ setTheme(next); }); }
-    catch(e){ switching=false; setTheme(next); return; }
+    catch(e){ switching=false; root.classList.remove('theme-switching'); setTheme(next); return; }
     vt.ready.then(function(){
-      root.animate(
-        {clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+end+'px at '+x+'px '+y+'px)']},
-        {duration:450,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'}
-      );
-    }).catch(function(){});
+      if(t0 && performance.now()-t0>VT_BUDGET) cheapMode=true;
+    },function(){});
     /* Note what this does NOT do: re-assert `next`. A skipped transition still
        runs the update callback, so the theme is already correct; re-applying a
        captured value from a timer is exactly how the old version ended up
@@ -3216,18 +3270,21 @@ function toggleTheme(){
     return;
   }
 
-  /* Fallback (no View Transitions): the palette crossfade. Reduced motion: instant. */
-  if(!reduce){
-    root.classList.add('theme-anim');
-    clearTimeout(root._themeT);
-    root._themeT=setTimeout(function(){root.classList.remove('theme-anim');},450);
-  }
-  setTheme(next);
+  /* No View Transitions, reduced motion, or a machine that could not keep up:
+     the palette crossfade. Reduced motion switches instantly. */
+  crossfade(next,!reduce);
 }
 tbtn.addEventListener('click',toggleTheme);
 /* The i18n engine translates the button's label through this, because the label
    is now generated rather than authored in the markup. */
 W.IBMZ_THEME_LABELS=function(toLight,toDark){ TH_TXT={toLight:toLight,toDark:toDark}; paintTheme(); };
+/* Exposed for debugging a report of "the switch looks wrong on my machine":
+   IBMZ.themeInfo() says which path ran and how long the transition setup took. */
+W.IBMZ_THEME_INFO=function(){
+  return {viewTransitions:!!D.startViewTransition, cheapMode:cheapMode, budgetMs:VT_BUDGET,
+          reducedMotion:(function(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){return null;}})(),
+          origin:{x:root.style.getPropertyValue('--vt-x'),y:root.style.getPropertyValue('--vt-y')}};
+};
 
 /* ---------- mobile nav drawer ---------- */
 var toc=$('#toc'), navtoggle=$('#navtoggle'), scrim=$('#scrim');

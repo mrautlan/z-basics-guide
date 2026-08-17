@@ -4,7 +4,7 @@
 **Status:** ✅ Complete and validated. Single HTML file, now **bilingual (EN/DE)** — see §13. Session 2 added embedded z17 photos, an **AI on Z** section, and one opt-in external embed (IBM's z17 360° tour).
 **Deliverable (current working copy):** `/Users/maximilianrautland/Downloads/new_to_z_html/ibm-z-basics.html` (~1.32 MB).
 **Original plan file:** `/Users/maximilianrautland/.claude/plans/task-build-a-curried-dongarra.md`
-**Date built:** 2026-07-28. **Last updated:** 2026-08-17 (Session 6b — GitHub Pages deployment — see §20; review pass in §19).
+**Date built:** 2026-07-28. **Last updated:** 2026-08-17 (Session 6c — theme reveal rewritten in CSS, see §21; Pages deploy §20; review pass §19).
 
 > ⚠️ **The page is now bilingual — read [§13](#13-session-5-2026-07-31--the-guide-is-now-bilingual-english--german) before you touch any reader-visible text.** Adding English prose without its German key silently ships an untranslated string.
 >
@@ -1362,3 +1362,88 @@ reads `DEEPL_KEY` from the environment. If that still bothers you, use the workf
 - The link job flags two **false positives** every run — `interskill.com` (403 to a
   scripted HEAD) and the IBM Community group URL (302 to its own `/home`). Both are
   fine in a browser; the job is `continue-on-error` for exactly this reason.
+
+---
+
+## 21. Session 6c (2026-08-17) — the theme reveal, properly this time
+
+Reported: the switch "lags and does not start in the top right corner, it starts
+fading from the top middle" — **in Chrome only; fine in Safari.** Not reproducible
+in headless Chrome even at 8× CPU throttling, so this was diagnosed by inspecting
+what the API was actually doing rather than by watching it fail.
+
+### 21.1 Two concrete mechanisms, both engine-timing dependent
+
+**(a) The UA animation on `::view-transition-group(root)` was never disabled.**
+§19 silenced `animation` on `-old(root)` and `-new(root)` but not on the group or
+the image-pair. Dumping `document.getAnimations()` mid-transition showed **two**
+animations running: our 450 ms clip *and* `-ua-view-transition-group-anim-root` at
+250 ms. Two animations of different durations over the same subtree is exactly the
+kind of thing engines disagree about — and a live UA cross-fade blurs the circle's
+crisp edge into a whole-page fade with no obvious origin, which is what "fading
+from the top middle" describes.
+
+**(b) The clip was attached by WAAPI inside `vt.ready.then()`** — i.e. a JS
+microtask *after* the pseudo-element tree already existed. In that window
+`::view-transition-new(root)` had `animation:none` and no `clip-path`, so it was
+**fully opaque over the old snapshot**. Any frame painted in that window shows the
+new theme instantly across the whole viewport, and the reveal then starts from
+wherever the clock has got to. Worse, a transition that starts with *no*
+animations at all can be considered finished immediately, dropping the reveal
+entirely. Safari evidently closes that window faster than Chrome does.
+
+### 21.2 The fix: the reveal is now pure CSS
+
+`@keyframes ibmz-theme-reveal` on `html.theme-switching::view-transition-new(root)`,
+with the origin passed in as `--vt-x` / `--vt-y`. Custom properties inherit from
+`:root` into the view-transition pseudo-elements — verified, along with the fact
+that the pseudo box is viewport-sized (1440×900 at a 1440×900 viewport) and that
+only one animation now runs.
+
+Why this is structurally better: a CSS animation is created **by the style system
+in the same frame as the pseudo-elements**. There is no window in which the
+transition is live but un-animated, and no dependency on when a promise resolves.
+The JS now only sets two custom properties and a class before calling
+`startViewTransition`.
+
+Also changed:
+
+- **`animation:none` on group, image-pair, old AND new**, so ours is the only one.
+- **Radius `0` → `150%`**, not a pixel value computed in JS. A percentage resolves
+  against the pseudo-element's own box, so the reveal completes even if a browser
+  version sizes that box to the document rather than the viewport — a too-small
+  pixel radius would leave the last of the old theme to vanish abruptly.
+- 450 ms → **380 ms**.
+- A defensive clamp: an off-screen button rect anchors the origin at the top-right
+  corner instead of emitting a value the browser would silently resolve to `center`
+  (which would genuinely start the circle in the middle).
+
+Verified by freezing the animation and screenshotting: at 10% the reveal is a small
+crisp circle centred on the button in the top-right corner; at 30% it has grown
+outward from there.
+
+### 21.3 The lag: measured, and degraded honestly
+
+Flipping `data-theme` invalidates style for the whole 1.4 MB document, and that
+runs **inside** the transition's update callback. Measured `startViewTransition()`
+→ `ready`: ~10 ms unthrottled, ~40 ms at 4×, ~66 ms at 8×. On a slower machine than
+this one it will exceed a frame budget, and no amount of care in the animation
+fixes that.
+
+So `toggleTheme()` now times that phase, and if it exceeds **`VT_BUDGET` (200 ms)**
+it sets `cheapMode` for the rest of the session and uses the existing
+`.theme-anim` crossfade from then on. Verified at 20× throttling: the first switch
+trips it, and switches 2 and 3 use the crossfade, land on the right theme, and
+leave no errors. A fade that runs beats a reveal that stutters.
+
+`IBMZ_THEME_INFO()` is exposed for the next "it looks wrong on my machine" report —
+it returns whether View Transitions are available, whether `cheapMode` has tripped,
+the budget, the reduced-motion state, and the origin last used.
+
+### 21.4 If it still looks wrong
+
+Ask for the output of `IBMZ_THEME_INFO()` from the console. `cheapMode:true` means
+that machine is being given the crossfade deliberately. If `cheapMode:false` and it
+still stutters, lower `VT_BUDGET`. If the origin is wrong, `origin` shows the exact
+values handed to CSS, which can be compared against
+`document.getElementById('themebtn').getBoundingClientRect()`.
