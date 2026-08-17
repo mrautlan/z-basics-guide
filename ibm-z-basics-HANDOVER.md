@@ -4,7 +4,7 @@
 **Status:** ✅ Complete and validated. Single HTML file, now **bilingual (EN/DE)** — see §13. Session 2 added embedded z17 photos, an **AI on Z** section, and one opt-in external embed (IBM's z17 360° tour).
 **Deliverable (current working copy):** `/Users/maximilianrautland/Downloads/new_to_z_html/ibm-z-basics.html` (~1.32 MB).
 **Original plan file:** `/Users/maximilianrautland/.claude/plans/task-build-a-curried-dongarra.md`
-**Date built:** 2026-07-28. **Last updated:** 2026-07-31 (Session 5 — bilingual EN/DE).
+**Date built:** 2026-07-28. **Last updated:** 2026-08-14 (Session 6 — review pass: theme switch, correctness, a11y, mobile — see §19).
 
 > ⚠️ **The page is now bilingual — read [§13](#13-session-5-2026-07-31--the-guide-is-now-bilingual-english--german) before you touch any reader-visible text.** Adding English prose without its German key silently ships an untranslated string.
 >
@@ -1114,3 +1114,164 @@ because *Wissensüberprüfung* is feminine and *Quiz* is neuter:
 `tools/chapterize/split.py` (which emits the title) and `add_de.py` (which no
 longer adds the entry) were both updated, so re-running them from pristine still
 reproduces the current file.
+
+---
+
+## 19. Session 6 (2026-08-14) — review pass: theme switch, correctness, a11y, mobile
+
+A full review of the guide (design, comprehensibility, factual accuracy) followed
+by fixes. Everything below is in the working copy and verified in headless Chrome
+across 48 routes × {390, 820, 1440}px × {EN, DE} with zero JS errors and zero
+layout overflow.
+
+### 19.1 The theme switch was fighting itself
+
+The reported symptom was "the light/dark toggle does not work properly". Two real
+bugs, one of them reproducible:
+
+1. **Stale timers re-applied an old theme.** The handler wrote `data-theme` inside
+   the View-Transition callback and then set a 400 ms `setTimeout` "safety net"
+   that re-asserted its captured `next` value. Two quick clicks left two such
+   timers, which fired 400 ms later and flipped the page twice more. Measured,
+   before: `0:dark → 35:light → 76:dark → 407:light → 465:dark`.
+2. **No re-entrancy guard**, so a second click during the 750 ms reveal started a
+   competing transition whose rejection handler then wrote a stale value.
+
+Rewritten (`toggleTheme`) so that:
+
+- the theme is written exactly once per click, and **nothing ever re-asserts a
+  captured value** — a skipped transition still runs its update callback, so the
+  only failure mode left is `startViewTransition` throwing, handled by `try/catch`;
+- one reveal runs at a time, and a click during it is **queued** (`queued` flips
+  per extra click) so N clicks always net N toggles instead of being dropped;
+- the reveal is 450 ms, not 750 ms;
+- `::view-transition-old/new(root)` get explicit `z-index` — without it the clip
+  circle depends on default paint order.
+
+Two things the switch did not do before and now does:
+
+- **`aria-pressed` + a state-aware label** ("Switch to the dark theme" /
+  "Switch to the light theme"), and the icon now shows the theme you would *get*
+  (sun in dark mode), which is the convention every other toggle uses. The label
+  is generated, so it cannot carry `data-i18a`; `applyMeta()` feeds it translated
+  strings through `W.IBMZ_THEME_LABELS` instead (`theme-tolight` / `theme-todark`).
+- **Follows the OS** via a `prefers-color-scheme` listener *while no explicit
+  choice is stored*, and stops following the moment the reader presses the button.
+  Absent `localStorage['ibmz-theme']` now means "auto" rather than "not yet read".
+
+### 19.2 Factual corrections
+
+| What | Was | Now |
+|---|---|---|
+| Dataset-name validator | rejected `-` | hyphen allowed after the first character (it is legal in a qualifier). A quiz claims the builder "enforces exactly these rules", so this mattered twice. |
+| LPAR ceiling | "up to 85" unqualified | 85 on multi-frame ME1, **40 on the 9176 models** (also 3 CSS vs 6). New `hardware-022b` paragraph + spec-table scoping. |
+| Sample JCL | no `RECFM` | `RECFM=FB` added with its own `data-explain` — the Datasets page had just taught that attribute. |
+| SAP count | "up to 24 standard SAPs" | scales with the machine; IBM documents **10** on a two-drawer z17. Could not source 24. |
+| `ADDI` | presented as what Bob PP4Z bundles | **Z Understand** (ADDI is the older, separately-sold name; kept in the glossary + a new `Z Understand` entry). |
+| EBCDIC `^` | `0x5F` (that is CP1047, and CP037 `0x5F` is `¬`) | `0xB0`, and `¬` added at `0x5F`. |
+| 16 TB per LPAR | unqualified | needs z/OS 2.5+; 2.4 stops at 4 TB. |
+| z/OS UNIX | "fully POSIX-certified" | branded UNIX (X/Open UNIX 95). |
+| Secure Execution | "isolates a workload" | **IBM Secure Execution for Linux**, isolates a Linux guest. |
+| PDS analogy | `.zip/.ar` | `.zip`/`.tar`. |
+| "the dozen terms" | 12 | 17 (that is how many cards there are). |
+| ISPF emulator | option 8 missing | `8 LM Facility` added and accepted. |
+
+**Verified as already correct** against IBM Documentation and SG24-8579/8580 while
+checking the above, so do not "fix" these: 64 TB system memory (14 TB/drawer),
+82 cores / 18 TB on ME2, 68 cores / 16 TB on z16 A02 (which makes the 20 %/12 %
+claim right), Telum II specs, cache figures, Spyre (32 cores / 128 GB / 300+ TOPS
+/ ensembles of 8), z/OS 2.4–3.2 support, and the 1 ms-per-100 km fibre rule.
+
+### 19.3 Honesty about time
+
+The hero promised **60–90 minutes**. The page's own per-leaf "N min read" figures
+sum to **126 minutes** before any of the 27 widgets or 53 quiz questions. Now
+"About 3 hours", and the five-minute skim is a twenty-minute skim.
+
+### 19.4 Quizzes now teach on a wrong answer, and keep score
+
+A wrong click said only *"Not quite. Try another answer."*, so the quiz could be
+brute-forced and taught nothing on the way. Now:
+
+- a wrong answer links **the pages in that chapter that answer the question**,
+  generated from the routed DOM (so it is accurate by construction and picks up
+  German headings automatically);
+- `q.no[optionIndex]` is supported if you ever want to author per-distractor copy —
+  it takes precedence over the generated pointer. **Not populated yet**: writing
+  ~150 bespoke distractor notes is a content job, not a code one;
+- first-try answers are counted and reported ("3 of 4 right first time"), so the
+  chapter tick means something;
+- the redundant third heading is gone — pages were showing `Quiz` (h2) +
+  `Check yourself · N questions` + `<Chapter> — check yourself` (h4). All 13 call
+  sites now pass `null` as the title.
+
+### 19.5 Accessibility
+
+- **The skip link navigated away.** `href="#orientation"` is a *route* under the
+  router, so "Skip to content" threw the reader into chapter 1 from every other
+  page. Now `#content`, intercepted to focus the current page's heading. Related:
+  `resolve()` no longer falls back to Home for a real element that no leaf owns —
+  it stays put, which is what any `#footer`-style anchor wants.
+- **No `<h1>` on any routed page** (the hero owns the document's only one). Swapping
+  the tag would break the i18n engine's positional index, so `markPageHeading()`
+  puts `role="heading" aria-level="1"` on the active leaf's `h2` — equivalent in
+  the accessibility tree, invisible to CSS and to the translator.
+
+### 19.6 Layout and mobile
+
+- **`main` was sized by its content, not its grid track.** `margin-inline:auto`
+  disables a grid item's stretch, so one wide child made `main` fit-content. Fixed
+  with an explicit `width:100%`. This is what let a diagram widen the whole reading
+  column; worth remembering before adding anything wide.
+- **Diagrams are legible on a phone.** Below 640px `.dg` holds a 560px floor and
+  `.svgwrap` scrolls, so 13px labels render at ~10px instead of ~6px.
+  `markScrollableDiagrams()` flags only the wrappers that actually overflow, adds
+  `tabindex="0"` for keyboard scrolling, and the figcaption grows a
+  "↔ scroll the diagram sideways" hint (German override supplied — and note CSS
+  eats the space after a `\2194` escape, so the literal character is used).
+- **`table.data` restacks below 700px** into labelled cards. `labelTables()` stamps
+  each cell with its column header; a `<th>` inside `tbody` becomes the card title.
+  Re-run from `setLang()`, because the labels are header text.
+- **The zIIP bar showed a phantom 8px nub when off** — `padding-left:8px` on a
+  `width:0` fill cannot go below padding+border under `border-box`. The inset is a
+  `::before` spacer now.
+- The specialty-engine and R4HA calculators had their slider read-out orphaned
+  below the slider; `.controls` is a grid and `.control.row` keeps value beside
+  slider.
+- Portrait figures put the image beside its caption instead of a 340px column with
+  the caption crushed under it.
+- The Sysplex-Distributor flow no longer leaves an arrow pointing at nothing where
+  the row wraps (`trimArrows()`, re-run from a `ResizeObserver`).
+- The JES lifecycle diagram had **two boxes both labelled `INPUT`**; the first is
+  `SUBMIT` now, and the caption says the SDSF names start at INPUT.
+- The right-hand outline no longer lists card/tile `h4`s as if they were sections
+  (`outlineable()`). A page with fewer than two real subheadings shows no outline,
+  which is the file's existing stated policy.
+- `N min read` is suppressed on reference and `/check` leaves ("17 min read" on the
+  glossary was meaningless).
+- Clickable JCL tokens have a standing dotted underline — "click a token" was
+  undiscoverable when the only affordance was `:hover`.
+- Glossary gained an **A–Z jump bar**, bucketed with the leading `z/` stripped so
+  Z does not hold a third of the list.
+- Print hid `.quiz .opt` and `button`, which printed questions with no answers;
+  the whole `.quiz` is hidden now. All 48 sections still print as one document
+  (verified: 104 A4 pages).
+
+### 19.7 Links
+
+`ibm.com/products/software-pricing-zsystems` → **301 to `/products`** (dead) and
+the Communications Server deep link silently dropped its `?topic=`. Both replaced
+(`/products/z/pricing`, z/OS 3.2 topic). **IBM Z Xplore** was dead in both
+directions — `/z/xplore` → `/products/z/xplore` → `/products`; the live page is
+`ibm.com/products/z/resources/zxplore`. `products/bob` → `bob.ibm.com`,
+`gse.org.uk` → `www.`, `/z/artificial-intelligence` → `/products/...`. All 23
+external links return 200 without a redirect chain as of this session.
+
+### 19.8 A note on `tools/i18n/build.py`
+
+It reads `tools/i18n/injected.html`, **which no longer exists**, so it cannot be
+re-run as-is — the page itself is the source of truth now. The committed split
+dictionaries (`de_ui_*.json`, `de_js_quiz1.json`, `de_rx_extra.json`) were updated
+in step with every string changed this session, so the translation record is
+accurate even though the generator is historical. `de_ui.json` / `de_js.json` /
+`de_rx.json` are gitignored merges — do not hand-edit them.

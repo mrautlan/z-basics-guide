@@ -40,5 +40,6 @@
  "language-055": "Die relationale (SQL-)Datenbank von IBM unter z/OS, die eine ungewöhnlich umfassende Datenaustauschfähigkeit zwischen mehreren Systemen bietet.",
  "language-056": "Möchtest du stattdessen die Analogie zu deiner Linux-/Cloud-Welt? Die folgende Übersetzungstabelle ordnet etwa 25 Begriffe in beide Richtungen zu – und zeigt, wo die jeweilige Analogie nicht mehr zutrifft.",
  "language-057": "<span class=\"wt\">Mainframe ↔ verteilte Systeme – Übersetzer</span><span class=\"try\">Ausprobieren: <b>Suche</b> einen Begriff (in beiden Bereichen) und lies dann nach, wo die Analogie nicht mehr aufgeht.</span>",
- "language-060": "Quelle: SVA „Mainframe Systems Vocabulary“ (2025), z/OS-Begriff↔UNIX-Analogietabelle, erweitert und anhand der IBM-Dokumentation korrigiert."
+ "language-060": "Quelle: SVA „Mainframe Systems Vocabulary“ (2025), z/OS-Begriff↔UNIX-Analogietabelle, erweitert und anhand der IBM-Dokumentation korrigiert.",
+ "learn-language": "<li>Die siebzehn Begriffe, die dir alle weiteren Kapitel erschließen</li><li>Wie sich Mainframe-Vokabular auf Linux- und Cloud-Begriffe abbilden lässt</li><li>Wo diese Analogien nicht mehr tragen</li>"
 }
