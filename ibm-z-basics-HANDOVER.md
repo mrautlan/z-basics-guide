@@ -1446,3 +1446,57 @@ Everything else about the switch from §19 stands and was re-verified: OS-follow
 while no explicit choice is stored (and stopping once there is one), `aria-pressed`
 plus a state-aware label, the icon showing the theme you would *get*, and the German
 label fed in through `IBMZ_THEME_LABELS`.
+
+---
+
+## 22. Session 7 (2026-12-07) — product-currency review (December 2026)
+
+Every product claim was re-checked against IBM announcement letters and withdrawal
+notices (product-knowledge MCP, `sales_announcements_multi_blue` and others). The
+edits were made EN + DE together, through a count-checked string replacer, never
+by regenerating from `tools/i18n/*.json`, because those sources are **out of sync**
+with the inline `IBMZ_DE` dictionary. Treat the HTML as the source of truth until
+someone re-harvests them.
+
+### 22.1 What changed
+
+| Area | Old | Now | Basis |
+|---|---|---|---|
+| Hardware OS row | older z/OS / z/VM levels | z/OS 3.2 / 3.1 (2.5 / 2.4 extended support) · z/VM 7.5 / 7.4 / 7.3 | z17 support matrix |
+| Hardware I/O row, CPC widget | OSA / RoCE Express | **Network Express** (OSA + RoCE on one card), OSA-Express7S 1.2 carry-forward, no RoCE Express on z17 | z17 announcement |
+| Virtual L4 cache | ~2.88 GB | ~2.8 GB | SG24-8580 |
+| Security (security-044, glossary-185) | zSecure Admin / Alert / Adapters for SIEM, Threat Detection for z/OS | **zSecure Access** and **zSecure Detection** | withdrawal 2 Nov 2026 (AD26-0381, AD25-1343) |
+| Security (security-045) | Z Security and Compliance Center as current | withdrawn March 2026, support ends September 2027 | withdrawal notice |
+| Ops / AI (ops-050, ai-032) | IBM Z Operational Log and Data Analytics | **IBM Z Observability Connect** (absorbed ZOLDA, 2026) | 5698-3A1 |
+| AI (ai-031, lens "AI for Z", glossary-014) | IBM Z Anomaly Analytics | **IBM Concert for Z** (Anomaly Analytics withdrawn from marketing in Sep 2025) | 5698-OPE |
+| AI (ai-022, glossary-164, next-025, lens "with") | watsonx Assistant for Z "runs Granite on Spyre" | v4.0: skill-based agentic; inferencing on Spyre (via AI Optimizer), on-prem GPU or cloud | 5900-BCK 4.0 |
+| AI (ai-020) | "Orderable on z17" | Spyre GA since October 2025 | Spyre GA letter |
+| AI (ai-044, glossary-168) | WMLz | MLz / Machine Learning for IBM z/OS (3.3 GA Dec 2026, AD26-0521) | AD26-0521 |
+| Batch (ops, glossary-094) | IBM Workload Scheduler for z/OS | **IBM Z Workload Scheduler** (former name kept) | 10.2 announcement |
+| Sources | "Last reviewed July 2026" | December 2026, with a currency note listing the letters above | — |
+
+Checked and left alone because they are still current: the Spyre figures (32 cores,
+128 GB, 300+ TOPS, clusters of 8 ≈ 1 TB), AI Optimizer for IBM Z and LinuxONE,
+Db2 AI for z/OS (1.6), the IBM Bob Premium Package for Z (3.0 ordering, plus an
+on-prem option), IDz / IDzEE, Wazi as a Service, ZD&T, DBB, Zowe, z/OS Connect,
+OMEGAMON, System Automation, NetView, Z Xplore, and the 450B-inferences/day claim.
+
+### 22.2 Traps hit
+
+- In `js` strings the German dictionary uses a **real NBSP (U+00A0)**, while `ui`
+  strings use `&nbsp;`. A replacement that types a plain space will match 0 times.
+- When an English widget string changes, its German `js` key must change
+  **byte-for-byte** with it, or the widget silently falls back to English. The
+  examples here are the lens "for" text and "IBM Concert for Z".
+
+### 22.3 Verified
+
+`verify_site.py` passed, `run_verify.sh` reported 1101 units and `mismatched units: []`,
+the route check passed, all inline scripts pass `node --check`, there are 0 NUL/control
+characters, `_blank` = `noopener` = 37, and every trap grep is 0.
+
+### 22.4 Next review
+
+Watch for: z/OS 3.3, Concert for Z / Observability Connect releases, a watsonx
+Assistant for Z 4.x successor, MLz 3.2 end of support, and the next IBM Z
+generation (the last to support HCD, HMC Classic and DPM).
