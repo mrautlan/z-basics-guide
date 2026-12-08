@@ -1545,3 +1545,13 @@ The glossary was checked term by term against the product-knowledge MCP, and col
   - Facts used: it targets Db2 for z/OS and IMS DBAs. It has a dashboard for health, SQL tuning (top-N SQL, index and access-path advice), deadlock, timeout and blocked-DDL diagnosis, and a natural-language chat. Its agentic functions need watsonx Assistant for Z. In 1.2, agents reach the Db2 and IMS Administration Tools through MCP servers.
 - The `_blank`/`noopener` count is now **53/53**: the one new link appears in EN and in the DE dict.
 - **IDAA (feedback):** the dt is now "Db2 Analytics Accelerator (IDAA)", so the abbreviation is visible in the term itself. The definition takes the colleague's points and the ibm.com product page wording: a high-performance engine tightly integrated with Db2 for z/OS, which routes complex analytical SQL to it with no application changes. Today it is deployed in its own SSC LPAR on IFLs of IBM Z or LinuxONE (daafz 8.1 docs: "Db2 Analytics Accelerator on Z"). The row stays under D, next to the other Db2 entries, instead of moving to I.
+- **watsonx Assistant for Z 4.0** (product-knowledge MCP sources: announcement 83167, released 6 Nov 2026; waz 4.0.0 docs "What's new", "System requirements" and "Planning to install"):
+  - The guide used to say the assistant's models "run on z17 itself, on Spyre". That was misleading, and it has been rewritten in `ai-022`, `glossary-164`, `next-025` and the LENS `'with'` card. The Spyre card text `ai-019` no longer names the assistant as its example.
+  - New facts in the guide:
+    - It is built on the Agent Skills standard: a deep agent plans the work, then orchestrates prebuilt IBM Z skills and custom skills.
+    - Actions run only with user approval.
+    - Knowledge Transformer is now GA.
+    - **The LLMs need GPUs:** an x86 inference server with 2× NVIDIA H100 or H200, or self-managed cloud GPUs.
+    - It installs on x86 or in a RHEL 9 LPAR on a z16 or z17. GPU inferencing is not available on s390x, so an install on Z is a hybrid deployment.
+    - Spyre, served via the AI Optimizer, is optional and used only by the z/OS agents.
+  - The DE js keys for the LENS strings were re-keyed byte-exact. The old key `(on Spyre) to help teams operate…` is now unused and harmless.
