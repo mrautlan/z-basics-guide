@@ -1500,3 +1500,16 @@ characters, `_blank` = `noopener` = 37, and every trap grep is 0.
 Watch for: z/OS 3.3, Concert for Z / Observability Connect releases, a watsonx
 Assistant for Z 4.x successor, MLz 3.2 end of support, and the next IBM Z
 generation (the last to support HCD, HMC Classic and DPM).
+
+## 23. Session 8: in-depth currency review (7 Dec 2026)
+
+Changes (EN + DE):
+- Development tools (dev-028): removed the deprecated Wazi for Dev Spaces; added IBM Developer for z/OS on VS Code. Glossary (glossary-165): Wazi as a Service / Wazi Deploy.
+- SCM vendors (dev-036, glossary-093): ChangeMan ZMF listed as Rocket Software (ownership from prior knowledge, NOT confirmed via MCP; re-check). ISPW is now sold as BMC AMI DevX Code Pipeline.
+- ADDI note: still sold separately, with a trade-up path into the IBM Bob package.
+- CPC drawer tooltip: was "16 TB per drawer, 4 × 16 = 64 TB". Now says 16 TB installed, up to 14 TB customer memory per drawer, 64 TB system max (SG24-8579 §2.5), which matches spec table hardware-188.
+- Market statistic (orientation-017, sources-015): replaced "68 for 6" as the headline with IBM's current Think wording (ibm.com/think/topics/mainframe): >70% of transactional workloads, <10% of total IT spend, and 43 of the top 50 banks / 8 of the top 10 payment companies. "68 for 6" is kept as the older version. ~30B transactions/day was kept (no current confirmation, but it is already marked directional).
+
+Confirmed current (no change): z/OS 3.2/3.1 with 2.5 (EoS 2026-09-30) and 2.4 on extended support only; z/VM 7.3 EoS 2027-04-30; Crypto Express8S (no CEX9S); CFCC 26; z17 ME1/ME2 specs; Spyre specs; z17 I/O cards; VSEn 6.3.1+/6.4 on z17; IBM Z MFA 2.4; MLz 3.3, IDAA 8.1, Db2ZAI 1.6, DVM 1.2, watsonx Assistant for Z 4.0, AI Optimizer 3.1, Concert for Z 1.1.2, Z Observability Connect 7.1.1, IZWS 10.2, ZD&T 14, zSecure Detection 3.2; WCA4Z 1.x EoS 30 Sep 2027.
+
+All validations passed (verify_site, i18n verify, routecheck, node --check, NUL scan, 51/51 _blank/noopener).
