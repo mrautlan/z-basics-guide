@@ -1513,3 +1513,34 @@ Changes (EN + DE):
 Confirmed current (no change): z/OS 3.2/3.1 with 2.5 (EoS 2026-09-30) and 2.4 on extended support only; z/VM 7.3 EoS 2027-04-30; Crypto Express8S (no CEX9S); CFCC 26; z17 ME1/ME2 specs; Spyre specs; z17 I/O cards; VSEn 6.3.1+/6.4 on z17; IBM Z MFA 2.4; MLz 3.3, IDAA 8.1, Db2ZAI 1.6, DVM 1.2, watsonx Assistant for Z 4.0, AI Optimizer 3.1, Concert for Z 1.1.2, Z Observability Connect 7.1.1, IZWS 10.2, ZD&T 14, zSecure Detection 3.2; WCA4Z 1.x EoS 30 Sep 2027.
 
 All validations passed (verify_site, i18n verify, routecheck, node --check, NUL scan, 51/51 _blank/noopener).
+
+## 24. Session 9 (7 Dec 2026): glossary review
+
+The glossary was checked term by term against the product-knowledge MCP, and colleague feedback was applied. All changes are in EN and DE. The list now has 186 rows.
+
+- **WMLz → MLz.** The product's current name is *Machine Learning for IBM z/OS*, abbreviated MLz.
+  - The row now has the dt "MLz" and is moved alphabetically (MLC → MLz → MQ).
+  - The old name, Watson Machine Learning for z/OS (WMLz), is kept in the definition as "formerly".
+  - The supported frameworks list now names SnapML instead of Spark, matching MLz 3.2 docs.
+- **ALNSCORE:** the glossary row is removed (feedback: too deep for a beginner glossary), along with its DE key `glossary-016`. It is still mentioned in the AI chapter prose (ai-044).
+- **DVM:** the dt is now "Data Virtualization Manager (DVM)". The definition begins "Often called DVM", says Db2 for z/OS itself can query the virtual tables, and the DE imperative is fixed.
+- **New: SQL Data Insights / SQL DI Pro** (`glossary-147a`, after Spyre).
+  - SQL DI is built into Db2 13 for z/OS (AI_SIMILARITY and related functions).
+  - SQL DI Pro (1.1.1) is a separate product that adds semantic analysis over structured data and unstructured text.
+- **New: Db2 LUW** (`glossary-048a`, after Db2 for z/OS).
+  - Db2 for Linux, UNIX and Windows, release 12.1. It is a separate code base from Db2 for z/OS and also runs on Linux on Z and LinuxONE.
+  - The Db2 (for z/OS) row now points to it.
+- **AI for Z / AI on Z:** both rows are kept. They are two distinct IBM terms, not a duplicate: AI *for* Z is AI that helps run the platform; AI *on* Z is running your own models on the platform. Each definition now states the contrast. The DE text for AI on Z was imperative ("Führe …") and is fixed.
+- **IWS → "IWS / ZWS":** IBM docs abbreviate IBM Z Workload Scheduler as ZWS, formerly IWS, earlier TWS and OPC. The dt keeps IWS first so the row stays under I.
+- **LinuxONE:** the z17-generation model list now includes LinuxONE 5 Express.
+- **New keys use a suffix** (048a, 147a), following the `glossary-186b` precedent. All checks pass: verify_site, i18n roundtrip (0 mismatches), routecheck, node --check, and 51/51 `_blank`/`noopener`.
+- **New: OCP / OpenShift** (`glossary-111a`, between NNPA and ODM). This is Red Hat OpenShift Container Platform on IBM Z and LinuxONE: s390x, running on IFLs in LPARs or under z/VM or KVM. Red Hat docs for OCP 5.0 cover installation on IBM Z and LinuxONE. The glossary now has 187 rows.
+- **New product: IBM Z Database Assistant** (5698-AUR). It is added in three places, EN and DE:
+  - an AI-for-Z bullet `ai-030a`, after Db2 AI for z/OS;
+  - a glossary row `glossary-078a`, after IBM i, which brings the glossary to 188 rows;
+  - a link in Where to go next `next-025a`, to ibm.com/products/ibm-z-database-assistant.
+- **Database Assistant sources** (product-knowledge MCP):
+  - The 1.1 announcement (82215) and the 1.2 announcement (82995, planned availability 6 Nov 2026).
+  - The 1.1 and 1.2 docs (SSUVRQ) and the solution brief.
+  - Facts used: it targets Db2 for z/OS and IMS DBAs. It has a dashboard for health, SQL tuning (top-N SQL, index and access-path advice), deadlock, timeout and blocked-DDL diagnosis, and a natural-language chat. Its agentic functions need watsonx Assistant for Z. In 1.2, agents reach the Db2 and IMS Administration Tools through MCP servers.
+- The `_blank`/`noopener` count is now **53/53**: the one new link appears in EN and in the DE dict.
