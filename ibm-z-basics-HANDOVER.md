@@ -1555,3 +1555,11 @@ The glossary was checked term by term against the product-knowledge MCP, and col
     - It installs on x86 or in a RHEL 9 LPAR on a z16 or z17. GPU inferencing is not available on s390x, so an install on Z is a hybrid deployment.
     - Spyre, served via the AI Optimizer, is optional and used only by the z/OS agents.
   - The DE js keys for the LENS strings were re-keyed byte-exact. The old key `(on Spyre) to help teams operate…` is now unused and harmless.
+- **AI on Z vs AI for Z, and the placement of watsonx Assistant for Z** (user feedback):
+  - The "AI for Z" intro (`ai-027`/`ai-028`) now states the contrast explicitly. AI *on* Z means your own models run on the mainframe and score business data. AI *for* Z means the mainframe is what the AI works on, wherever the models run. The old wording read like AI on Z.
+  - The long watsonx Assistant for Z paragraph `ai-022` was removed in EN and DE. It now appears as a short AI-for-Z bullet, `ai-029a`, placed after IBM Bob as its operations counterpart. This follows IBM's own positioning: Bob covers developers, watsonx Assistant for Z covers operations and business users.
+  - Glossary "AI for Z" (`glossary-014`) now lists watsonx Assistant for Z.
+  - The LENS changes:
+    - The `'for'` card names the assistant.
+    - The `'with'` card only covers watsonx.ai and watsonx.data. Its note explains that the assistant carries the watsonx name but belongs under AI for Z.
+    - New DE js keys were added for the new LENS text segments.
